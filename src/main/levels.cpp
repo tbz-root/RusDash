@@ -467,12 +467,20 @@ class $modify(PlayLayer) {
             if (m_isPracticeMode) {
                 if (!AchievementManager::sharedState()->isAchievementEarned("geometry.ach.ultimate.struction")) {
                     AchievementManager::sharedState()->reportAchievementWithID("geometry.ach.ultimate.struction", 100, false);
-                    GameManager::sharedState()->unlockColor(88, UnlockType::Col1);
+                    #ifdef GEODE_IS_APPLE
+                        GameManager::sharedState()->m_valueKeeper->setObject(CCString::create("1"), "c0_88");
+                    #else
+                        GameManager::sharedState()->unlockColor(88, UnlockType::Col1);
+                    #endif
                 }
             } else {
                 if (!AchievementManager::sharedState()->isAchievementEarned("geometry.ach.ultimate.destruction")) {
                     AchievementManager::sharedState()->reportAchievementWithID("geometry.ach.ultimate.destruction", 100, false);
-                    GameManager::sharedState()->unlockIcon(486, IconType::Cube);
+                    #ifdef GEODE_IS_APPLE
+                        GameManager::sharedState()->m_valueKeeper->setObject(CCString::create("1"), "i_486");
+                    #else
+                        GameManager::sharedState()->unlockIcon(486, IconType::Cube);
+                    #endif
                 }
             }
         }
@@ -480,12 +488,20 @@ class $modify(PlayLayer) {
             if (m_isPracticeMode) {
                 if (!AchievementManager::sharedState()->isAchievementEarned("geometry.ach.active.inactive")) {
                     AchievementManager::sharedState()->reportAchievementWithID("geometry.ach.active.inactive", 100, false);
-                    GameManager::sharedState()->unlockColor(55, UnlockType::Col1);
+                    #ifdef GEODE_IS_APPLE
+                        GameManager::sharedState()->m_valueKeeper->setObject(CCString::create("1"), "c0_88");
+                    #else
+                        GameManager::sharedState()->unlockColor(88, UnlockType::Col1);
+                    #endif
                 }
             } else {
                 if (!AchievementManager::sharedState()->isAchievementEarned("geometry.ach.active")) {
                     AchievementManager::sharedState()->reportAchievementWithID("geometry.ach.active", 100, false);
-                    GameManager::sharedState()->unlockIcon(487, IconType::Cube);
+                    #ifdef GEODE_IS_APPLE
+                        GameManager::sharedState()->m_valueKeeper->setObject(CCString::create("1"), "i_486");
+                    #else
+                        GameManager::sharedState()->unlockIcon(486, IconType::Cube);
+                    #endif
                 }
             }
         }
