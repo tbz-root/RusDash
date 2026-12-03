@@ -112,29 +112,11 @@ class $modify(PlayerObject) {
             if (m_iconSpriteWhitener) m_iconSpriteWhitener->setDisplayFrame(frame(names[4].c_str()));
             if (m_iconGlow) m_iconGlow->setDisplayFrame(frame(names[3].c_str()));
 
-            if (m_iconSprite) {
-                auto* df = m_iconSprite->displayFrame();
-                if (df) {
-                    m_iconSprite->setPosition({
-                        df->getOriginalSize().width / m_iconSprite->getContentSize().width,
-                        df->getOriginalSize().height / m_iconSprite->getContentSize().height
-                    });
-                }
-            }
             if (m_iconSpriteSecondary && m_iconSprite) {
                 m_iconSpriteSecondary->setPosition(m_iconSprite->getContentSize() / 2);
             }
             if (m_iconSpriteWhitener && m_iconSprite) {
                 m_iconSpriteWhitener->setPosition(m_iconSprite->getContentSize() / 2);
-            }
-            if (m_iconGlow) {
-                auto* df = m_iconGlow->displayFrame();
-                if (df) {
-                    m_iconGlow->setPosition({
-                        df->getOriginalSize().width / m_iconGlow->getContentSize().width,
-                        df->getOriginalSize().height / m_iconGlow->getContentSize().height
-                    });
-                }
             }
         } else {
             if (m_vehicleSprite) m_vehicleSprite->setDisplayFrame(frame(names[0].c_str()));
@@ -143,15 +125,6 @@ class $modify(PlayerObject) {
             if (m_vehicleGlow) m_vehicleGlow->setDisplayFrame(frame(names[3].c_str()));
             if (m_birdVehicle) m_birdVehicle->setDisplayFrame(frame(names[2].c_str()));
 
-            if (m_vehicleSprite) {
-                auto* df = m_vehicleSprite->displayFrame();
-                if (df) {
-                    m_vehicleSprite->setPosition({
-                        df->getOriginalSize().width / m_vehicleSprite->getContentSize().width,
-                        df->getOriginalSize().height / m_vehicleSprite->getContentSize().height
-                    });
-                }
-            }
             if (m_vehicleSpriteSecondary && m_vehicleSprite) {
                 m_vehicleSpriteSecondary->setPosition(m_vehicleSprite->getContentSize() / 2);
             }
@@ -160,15 +133,6 @@ class $modify(PlayerObject) {
             }
             if (m_birdVehicle && m_vehicleSprite) {
                 m_birdVehicle->setPosition(m_vehicleSprite->getContentSize() / 2);
-            }
-            if (m_vehicleGlow) {
-                auto* df = m_vehicleGlow->displayFrame();
-                if (df) {
-                    m_vehicleGlow->setPosition({
-                        df->getOriginalSize().width / m_vehicleGlow->getContentSize().width,
-                        df->getOriginalSize().height / m_vehicleGlow->getContentSize().height
-                    });
-                }
             }
 
             if (m_vehicleSprite && type == IconType::Ufo) {

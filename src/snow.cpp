@@ -16,7 +16,7 @@ class $modify(MenuLayer) {
         #else
             localtime_r(&now, &local) != nullptr &&
         #endif
-        (local.tm_mon == 11 || local.tm_mon == 0 || local.tm_mon == 1)) {
+        (local.tm_mon == 11 || local.tm_mon == 0 || local.tm_mon == 1) && !Loader::get()->isModLoaded("absolllute.megahack")) {
             auto* snow = CCParticleSnow::createWithTotalParticles(700);
             snow->setID("snow"_spr);
 

@@ -13,7 +13,7 @@ class $modify(PlayLayer) {
             
             label->setVisible(false);
 
-            auto logo = CCSprite::createWithSpriteFrameName("trailerLogo.png");
+            auto logo = CCSprite::createWithSpriteFrameName("textLogo.png"_spr);
             
             logo->setPosition(label->getPosition());
             logo->setScale(0.25f);
