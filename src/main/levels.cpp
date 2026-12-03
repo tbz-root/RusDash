@@ -28,7 +28,7 @@ static std::unordered_map<int, LevelData> loadLevels() {
         }
         std::string currentHash = configHasher.finish().toString();
 
-        std::string expectedHash = "63d7af438fd105950a2a09bebe2b77e8a7e8e2451a638e3657de7b9f93303223";
+        std::string expectedHash = "a47b17b61e8d0008fb52ac6413b4ce7e3407550ecaedf9a042d24f54e0d96c69";
 
         if (currentHash != expectedHash) {
             return levels;
@@ -184,8 +184,8 @@ static const std::unordered_map<int, std::string> g_levelHashes = {
     {20, "4F2A1AAC70ABCD6547158B0FC7333BCC0BC97BABBE38407804214661B70FC07B"},
     {21, "74A865F457B6E275803EC81D8F8FB8456B32F017EF731A0E3DD27D5DC278EFB6"},
     {22, "B2942B6D99E3BE6011E8D3855FA7BCEC8C045E816EA4CA28DA95510752AA265A"},
-    {17500, "500130f48b757305e1b167a08d8323818246c9a27631c126286b212cfe75a242"},
-    {17501, "efb4b01535effc45a34c85be060df02f645bf3fec4799da06bda15dd82bd73e9"},
+    {23, "500130f48b757305e1b167a08d8323818246c9a27631c126286b212cfe75a242"},
+    {24, "efb4b01535effc45a34c85be060df02f645bf3fec4799da06bda15dd82bd73e9"},
     {3001, "0229C5A3792A9E28032E60F9971D8808244E61320D3A44AA65D1FB58B22C5D7E"},
     {5001, "B25A37281E632BF3A369F05298D8E2BC49C3D5B445A53F16C01795E59FA3D4B6"},
     {5002, "C9DB9E016DE3E95BFA37B7272ED9EFBBDEE6F00E1657ED3992EF810AEA8501A2"},
@@ -279,11 +279,11 @@ class $modify(LevelTools) {
 
 static std::string getAudioFileName(int id) {
         if (id == 17500) {
-            return (Mod::get()->getResourcesDir() / "../" / "UltimateDestruction.mp3").string();
+            return (Mod::get()->getResourcesDir() / "UltimateDestruction.mp3").string();
         }
 
         if (id == 17501) {
-            return (Mod::get()->getResourcesDir() / "../" / "Active.mp3").string();
+            return (Mod::get()->getResourcesDir() / "Active.mp3").string();
         }
 
         return LevelTools::getAudioFileName(id);

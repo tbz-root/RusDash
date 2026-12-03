@@ -101,5 +101,15 @@
 
     "itempopup.buyitem": {
         "text": "Купить Товар"
+    },
+    "downloadsoundtrack.button": {
+        "text": "Скачать саундтрек"
+    },
+    "mainlevels.comingsoon": {
+        "text": "Скоро Будет!"
+    },
+
+    "savedlevels.title": {
+        "text": "Сохранённые Уровни"
     }
 }

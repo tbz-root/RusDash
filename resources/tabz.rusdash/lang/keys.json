@@ -130,5 +130,23 @@
         "node": "title",
         "parent": "main-layer",
         "layer": "PurchaseItemPopup"
+    },
+    "downloadsoundtrack.button": {
+        "text": "Download the soundtrack",
+        "node": "download-soundtrack-label",
+        "parent": "download-soundtrack-button",
+        "layer": "LevelSelectLayer"
+    },
+    "mainlevels.comingsoon": {
+        "text": "Coming Soon!",
+        "layer": "LevelSelectLayer"
+    },
+
+
+    "savedlevels.title": {
+        "text": "Saved Levels",
+        "node": "title",
+        "parent": "GJListLayer",
+        "layer": "LevelBrowserLayer"
     }
 }
