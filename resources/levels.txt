@@ -152,14 +152,14 @@ m_stars = 12
 m_requiredCoins = 0
 m_audioTrack = 21
 
-[17500]
+[23]
 m_levelName = "Ultimate Destruction"
 m_difficulty = GJDifficulty::Hard
 m_stars = 4
 m_requiredCoins = 0
 m_audioTrack = 17500
 
-[17501]
+[24]
 m_levelName = "Active"
 m_difficulty = GJDifficulty::Hard
 m_stars = 5
