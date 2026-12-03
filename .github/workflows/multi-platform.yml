@@ -18,12 +18,12 @@ jobs:
             os: windows-latest
             target: Win64
 
-          # - name: macOS
-          #   os: macos-14
+          - name: macOS
+            os: macos-14
 
-          # - name: iOS
-          #   os: macos-14
-          #   target: iOS
+          - name: iOS
+            os: macos-14
+            target: iOS
 
           - name: Android32
             os: ubuntu-latest
