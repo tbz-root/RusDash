@@ -1,6 +1,25 @@
-# v1.0.5
+# v1.1.2
+- Русский язык в Описании мода и в Списке изменений!
+- Кастомные бейджики и темы снова на месте (Вернуты старые депенсы)
+
+## v1.1.1
+- December Main Menu snow :3
+- Bug fix and small changes
+- Port to Geode v6.0.0-beta.1
+
+## v1.1.0
+- Fixed The Challenge
+- Updated to 2.2091 gd :3
+- Added Player Scale Trigger
+- Added pages to Keyboard Trigger
+- Attempt to fix TriggerTemplatePopup
+- Back official levels but added 2 custom levels
+- Added languages (You can change in Settings or Mod Settings)
+
+## v1.0.5
 - Added custom icons
 - Added custom sprite to news button
+- Added version label over title in Main Menu
 - Added custom save manager (ty to gdps switcher's source for ts)
 - Fixed Dialog Trigger popup background (Fixed TriggerTemplatePopup)
 

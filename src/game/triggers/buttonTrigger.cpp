@@ -6,6 +6,8 @@ using namespace geode::prelude;
 #include "../../../include/impl.hpp"
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/binding/SetupCollisionStateTriggerPopup.hpp>
+#include <Geode/binding/LevelEditorLayer.hpp>
+#include <Geode/binding/EditorUI.hpp>
 class $modify(EffectGameObject) {
 	class ButtonMenuItem : public CCMenuItemSpriteExtra {
 	public:
@@ -19,6 +21,7 @@ class $modify(EffectGameObject) {
 			m_colorEnabled = false;
 			m_activateSound = "no sound";
 			m_selectSound = "no sound";
+			this->setContentSize({30.f, 30.f});
 			
 			return true;
 		}
@@ -28,15 +31,15 @@ class $modify(EffectGameObject) {
 		std::function<void()> m_onUnselected = []() {};
 
 		virtual void activate() override {
-			log::info("activate() called");
+			log::debug("activate() called");
 			if (m_onActivate) m_onActivate();
 		}
 		virtual void selected() override {
-			log::info("selected() called");
+			log::debug("selected() called");
 			if (m_onSelected) m_onSelected();
 		}
 		virtual void unselected() override {
-			log::info("unselected() called");
+			log::debug("unselected() called");
 			if (m_onUnselected) m_onUnselected();
 		}
 
@@ -117,48 +120,51 @@ class $modify(EffectGameObject) {
 
 		auto* activate = TextInput::create(52.f, "ID");
 
-		activate->setFilter("0123456789");
-		activate->getInputNode()->m_allowedChars = "0123456789";
+		activate->setCommonFilter(CommonFilter::Uint);
+		activate->setLabel("Activate");
 		activate->setString(utils::numToString(data->getInt("activate")));
 		activate->setPositionY(95.f);
 		activate->setCallback([obj](std::string const& str) { getStore(obj)->setInt("activate", utils::numFromString<int>(str).unwrapOr(0)); });
 
 		menu->addChild(activate);
 
-		auto* activateLabel = CCLabelBMFont::create("Activate:\n \n \n \n ", "goldFont.fnt");
-
-		activateLabel->setScale(0.5f);
-		activate->getInputNode()->addChild(activateLabel);
-
 		auto* selected = TextInput::create(54.f, "ID");
 
-		selected->setFilter("0123456789");
-		selected->getInputNode()->m_allowedChars = "0123456789";
+		selected->setCommonFilter(CommonFilter::Uint);
+		selected->setLabel("Selected");
 		selected->setString(utils::numToString(data->getInt("selected")));
 		selected->setPosition({ -95.f, 77.f });
 		selected->setCallback([obj](std::string const& str) { getStore(obj)->setInt("selected", utils::numFromString<int>(str).unwrapOr(0)); });
 
 		menu->addChild(selected);
 
-		auto* selectedLabel = CCLabelBMFont::create("Selected:\n \n \n \n ", "goldFont.fnt");
-
-		selectedLabel->setScale(0.5f);
-		selected->getInputNode()->addChild(selectedLabel);
-
 		auto* unselected = TextInput::create(48.f, "ID");
 
-		unselected->setFilter("0123456789");
-		unselected->getInputNode()->m_allowedChars = "0123456789";
+		unselected->setCommonFilter(CommonFilter::Uint);
+		unselected->setLabel("Unselected");
 		unselected->setString(utils::numToString(data->getInt("unselected")));
 		unselected->setPosition({ 95.f, 77.f });
 		unselected->setCallback([obj](std::string const& str) { getStore(obj)->setInt("unselected", utils::numFromString<int>(str).unwrapOr(0)); });
 
 		menu->addChild(unselected);
+	}
 
-		auto* unselectedLabel = CCLabelBMFont::create("Unselected:\n \n \n \n ", "goldFont.fnt");
+	static CCNode* findBestMenuParent(GJBaseGameLayer* game) {
+		if (auto* lel = typeinfo_cast<LevelEditorLayer*>(game)) {
+			if (lel->m_editorUI) {
+				return lel->m_editorUI;
+			}
+			return lel;
+		}
 
-		unselectedLabel->setScale(0.5f);
-		unselected->getInputNode()->addChild(unselectedLabel);
+		if (game->m_uiLayer) {
+			return game->m_uiLayer;
+		}
+		if (game->m_uiTriggerUI) {
+			return game->m_uiTriggerUI;
+		}
+
+		return game;
 	}
 
 	static void setup() {
@@ -195,7 +201,7 @@ class $modify(EffectGameObject) {
 				return str;
 			}
 		)->objectFromVector(
-			[](GameObject* object, gd::vector<gd::string>& p0, gd::vector<void*>&, GJBaseGameLayer*, bool) {
+			[](GameObject* object, std::vector<std::string>& p0, std::vector<void*>&, GJBaseGameLayer*, bool) {
 				if (p0.size() > 228 && !p0[228].empty()) {
 					auto decoded = ZipUtils::base64URLDecode(p0[228].c_str());
 					getStore(object)->load(decoded);
@@ -212,7 +218,7 @@ class $modify(EffectGameObject) {
 			}
 		)->resetObject(
 			[](GameObject* pObj) {
-				log::info("=== Button resetObject called ===");
+				log::debug("=== Button resetObject called ===");
 
 				auto* gameLayer = GameManager::get()->m_gameLayer;
 				if (!gameLayer) {
@@ -227,25 +233,30 @@ class $modify(EffectGameObject) {
 				object->setTag(uid);
 
 				Ref menu = typeinfo_cast<CCMenu*>(game->getUserObject("objects-menu"_spr));
-				if (!menu) {
-					menu = CCMenu::create();
-					menu->setID("objects-menu");
-					menu->setPosition(CCPointZero);
-					menu->setContentSize(CCSizeZero);
-					menu->setAnchorPoint(CCPointZero);
+				auto* desiredParent = findBestMenuParent(game);
+
+				if (!menu || menu->getParent() != desiredParent) {
+					if (menu) {
+						menu->removeFromParentAndCleanup(false);
+					} else {
+						menu = CCMenu::create();
+						menu->setID("objects-menu");
+						menu->setPosition(CCPointZero);
+						menu->setContentSize(CCSizeZero);
+						menu->setAnchorPoint(CCPointZero);
+					}
+					
 					menu->setTouchEnabled(true);
 					menu->setEnabled(true);
+					menu->setTouchPriority(-999);
 
-					if (game->m_uiLayer) {
-						game->m_uiLayer->addChild(menu, 9999);
-						log::info("Created objects-menu in m_uiLayer");
-					} else if (game->m_uiTriggerUI) {
-						game->m_uiTriggerUI->addChild(menu, 9999);
-						log::info("Created objects-menu in m_uiTriggerUI");
-					} else {
+					if (!desiredParent) {
 						log::error("No place to put objects-menu");
 						return;
 					}
+
+					desiredParent->addChild(menu, 99999);
+					log::debug("Created/reparented objects-menu under {}", desiredParent->getID().empty() ? typeid(*desiredParent).name() : desiredParent->getID().c_str());
 					game->setUserObject("objects-menu"_spr, menu);
 				}
 
@@ -259,63 +270,71 @@ class $modify(EffectGameObject) {
 					return;
 				}
 
-				log::info("Created Button item tag={}", uid);
+				log::debug("Created Button item tag={}", uid);
 
 				item->onActivate([game, object] {
 					int group = getStore(object)->getInt("activate");
-					log::info("ACTIVATE group={}", group);
+					log::debug("ACTIVATE group={}", group);
 					if (game && group > 0) {
-						game->spawnGroup(group, false, 0.f, gd::vector<int>(), 0, 0);
+						game->spawnGroup(group, false, 0.f, std::vector<int>(), 0, 0);
 					}
 				});
 
 				item->onSelected([game, object] {
 					int group = getStore(object)->getInt("selected");
-					log::info("SELECTED group={}", group);
+					log::debug("SELECTED group={}", group);
 					if (game && group > 0) {
-						game->spawnGroup(group, false, 0.f, gd::vector<int>(), 0, 0);
+						game->spawnGroup(group, false, 0.f, std::vector<int>(), 0, 0);
 					}
 				});
 
 				item->onUnselected([game, object] {
 					int group = getStore(object)->getInt("unselected");
-					log::info("UNSELECTED group={}", group);
+					log::debug("UNSELECTED group={}", group);
 					if (game && group > 0) {
-						game->spawnGroup(group, false, 0.f, gd::vector<int>(), 0, 0);
+						game->spawnGroup(group, false, 0.f, std::vector<int>(), 0, 0);
 					}
 				});
 
 				item->setUserObject("button-object"_spr, object);
 				item->setTag(uid);
+				item->setEnabled(true);
+				item->setVisible(true);
 				menu->addChild(item);
 				menu->setTouchEnabled(true);
 				menu->setEnabled(true);
 
 				if (!menu->getActionByTag(uid)) {
-					auto* action = CCRepeatForever::create(CCSequence::create(CallFuncExt::create([object, item, menu, game] {
-								if (!game || !object || !item || !menu) return;
+					auto* action = CCRepeatForever::create(CCSequence::create(
+						CallFuncExt::create([object, item, menu, game] {
+							if (!game || !object || !item || !menu) return;
 
-								if (item->getParent() != menu) {
-									item->removeFromParentAndCleanup(false);
-									menu->addChild(item);
-									menu->setTouchEnabled(true);
-									menu->setEnabled(true);
-								}
+							if (item->getParent() != menu) {
+								item->removeFromParentAndCleanup(false);
+								menu->addChild(item);
+								menu->setTouchEnabled(true);
+								menu->setEnabled(true);
+							}
 
-								menu->setVisible(game->m_uiLayer ? game->m_uiLayer->isVisible() : true);
+							bool visible = true;
+							if (game->m_uiLayer) {
+								visible = game->m_uiLayer->isVisible();
+							}
+							menu->setVisible(visible);
+							item->setVisible(visible && object->isVisible());
 
-								item->setContentSize({ object->m_width, object->m_height });
-								item->setAnchorPoint(object->m_editorEnabled ? CCPointZero : ccp(0.5f, 0.5f));
+							float w = object->m_width  > 0.f ? object->m_width  : 30.f;
+							float h = object->m_height > 0.f ? object->m_height : 30.f;
+							item->setContentSize({w, h});
+							item->setAnchorPoint(object->m_editorEnabled ? CCPointZero : ccp(0.5f, 0.5f));
 
-								auto world = object->nodeToWorldTransform();
-								auto inv = CCAffineTransformInvert(menu->nodeToWorldTransform());
-								
-								item->setAdditionalTransform(CCAffineTransformConcat(world, inv));
-								item->updateTransform();
-							}), nullptr
-						)
-					);
-					
+							auto world = object->nodeToWorldTransform();
+							auto inv   = CCAffineTransformInvert(menu->nodeToWorldTransform());
+							item->setAdditionalTransform(CCAffineTransformConcat(world, inv));
+							item->updateTransform();
+						}),
+						nullptr
+					));
 					action->setTag(uid);
 					menu->runAction(action);
 				}
