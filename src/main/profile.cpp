@@ -124,6 +124,35 @@ class $modify(MyProfilePage, ProfilePage) {
         ProfilePage::onUpdate(sender);
     }
 
+    #ifndef GEODE_IS_IOS
+        void onUpdate(CCObject* sender) {
+            if (m_score) {
+            s_userBadgesCache.erase(m_score->m_accountID);
+            s_pendingRequests.erase(m_score->m_accountID);
+            s_userThemeCache.erase(m_score->m_accountID);
+
+            int accId = m_score->m_accountID;
+            fetchBadgesForUser(accId, [this]() {});
+            fetchAndApplyProfileTheme(accId);
+            }
+            
+            ProfilePage::onUpdate(sender);
+        }
+    #else
+        void loadPageFromUserInfo(GJUserScore* score) {
+            if (m_score) {
+            s_userBadgesCache.erase(m_score->m_accountID);
+            s_pendingRequests.erase(m_score->m_accountID);
+            s_userThemeCache.erase(m_score->m_accountID);
+
+            int accId = m_score->m_accountID;
+            fetchBadgesForUser(accId, [this]() {});
+            fetchAndApplyProfileTheme(accId);
+            }
+            ProfilePage::loadPageFromUserInfo(score);
+        }
+    #endif
+
     void fetchAndApplyProfileTheme(int accountID) {
         if (s_userThemeCache.find(accountID) != s_userThemeCache.end()) {
             applyThemeToProfile(s_userThemeCache[accountID]);
