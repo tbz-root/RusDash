@@ -249,6 +249,7 @@ class $modify(SimplePlayer) {
         }
 
         auto names = frameNamesInVec(p0, p1);
+#ifndef GEODE_IS_IOS
         setFrames(
             names[0].c_str(),
             names[1].c_str(),
@@ -256,6 +257,43 @@ class $modify(SimplePlayer) {
             names[3].c_str(),
             names[4].c_str()
         );
+#else
+        auto* cache = CCSpriteFrameCache::sharedSpriteFrameCache();
+        if (m_firstLayer) {
+            if (auto* f = cache->spriteFrameByName(names[0].c_str())) {
+                m_firstLayer->setDisplayFrame(f);
+            }
+        }
+        if (m_secondLayer) {
+            if (auto* f = cache->spriteFrameByName(names[1].c_str())) {
+                m_secondLayer->setDisplayFrame(f);
+                if (m_firstLayer) {
+                    m_secondLayer->setPosition(m_firstLayer->getContentSize() / 2);
+                }
+            }
+        }
+        if (m_birdDome) {
+            if (auto* f = cache->spriteFrameByName(names[2].c_str())) {
+                m_birdDome->setDisplayFrame(f);
+                if (m_firstLayer) {
+                    m_birdDome->setPosition(m_firstLayer->getContentSize() / 2);
+                }
+            }
+        }
+        if (m_outlineSprite) {
+            if (auto* f = cache->spriteFrameByName(names[3].c_str())) {
+                m_outlineSprite->setDisplayFrame(f);
+            }
+        }
+        if (m_detailSprite) {
+            if (auto* f = cache->spriteFrameByName(names[4].c_str())) {
+                m_detailSprite->setDisplayFrame(f);
+                if (m_firstLayer) {
+                    m_detailSprite->setPosition(m_firstLayer->getContentSize() / 2);
+                }
+            }
+        }
+#endif
     }
 };
 
