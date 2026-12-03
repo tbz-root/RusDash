@@ -110,20 +110,6 @@ class $modify(MyProfilePage, ProfilePage) {
         return true;
     }
 
-    void onUpdate(CCObject *sender) {
-        if (m_score) {
-            s_userBadgesCache.erase(m_score->m_accountID);
-            s_pendingRequests.erase(m_score->m_accountID);
-            s_userThemeCache.erase(m_score->m_accountID);
-
-            int accId = m_score->m_accountID;
-            fetchBadgesForUser(accId, [this]() {});
-            fetchAndApplyProfileTheme(accId);
-        }
-
-        ProfilePage::onUpdate(sender);
-    }
-
     #ifndef GEODE_IS_IOS
         void onUpdate(CCObject* sender) {
             if (m_score) {
