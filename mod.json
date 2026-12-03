@@ -1,5 +1,5 @@
 {
-	"geode": "6.0.0",
+	"geode": "6.1.0",
 	"early-load": true,
 	"gd": {
 		"win": "2.2091",
@@ -82,7 +82,9 @@
 		],
 		"files": [
 			"resources/levels.txt",
-			"resources/badges/*.png"
+			"resources/badges/*.png",
+			"resources/Active.mp3",
+			"resources/UltimateDestruction.mp3"
 		]
 	},
 	"api": {
