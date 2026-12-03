@@ -253,19 +253,15 @@ class $modify(LevelTools) {
         return verifyCustomLevel(levelID);
     }
 
+    #ifndef GEODE_IS_IOS
     static GJGameLevel* getLevel(int levelID, bool loaded) {
         auto level = LevelTools::getLevel(levelID, loaded);
 
         static auto levels = loadLevels();
-
         auto it = levels.find(levelID);
-
-        if (it == levels.end()) {
-            return level;
-        }
+        if (it == levels.end()) return level;
 
         auto& data = it->second;
-
         level->m_levelID = levelID;
         level->m_levelType = GJLevelType::Main;
         level->m_levelName = data.levelName;
@@ -276,6 +272,7 @@ class $modify(LevelTools) {
 
         return level;
     }
+    #endif
 
 static std::string getAudioFileName(int id) {
         if (id == 17500) {
@@ -304,6 +301,29 @@ static std::string getAudioFileName(int id) {
         return LevelTools::getSongObject(id);
     }
 };
+
+#ifdef GEODE_IS_IOS
+#include <Geode/modify/GameLevelManager.hpp>
+class $modify(GameLevelManager) {
+    GJGameLevel* getMainLevel(int levelID, bool dontGetLevelString) {
+        auto level = GameLevelManager::getMainLevel(levelID, dontGetLevelString);
+
+        static auto levels = loadLevels();
+        auto it = levels.find(levelID);
+        if (it != levels.end() && level) {
+            auto& data = it->second;
+            level->m_levelID = levelID;
+            level->m_levelType = GJLevelType::Main;
+            level->m_levelName = data.levelName;
+            level->m_difficulty = data.difficulty;
+            level->m_stars = data.stars;
+            level->m_requiredCoins = data.requiredCoins;
+            level->m_audioTrack = data.audioTrack;
+        }
+        return level;
+    }
+};
+#endif
 
 #include <vector>
 #include <algorithm>
