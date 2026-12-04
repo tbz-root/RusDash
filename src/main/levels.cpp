@@ -253,19 +253,15 @@ class $modify(LevelTools) {
         return verifyCustomLevel(levelID);
     }
 
+    #ifndef GEODE_IS_IOS
     static GJGameLevel* getLevel(int levelID, bool loaded) {
         auto level = LevelTools::getLevel(levelID, loaded);
 
         static auto levels = loadLevels();
-
         auto it = levels.find(levelID);
-
-        if (it == levels.end()) {
-            return level;
-        }
+        if (it == levels.end()) return level;
 
         auto& data = it->second;
-
         level->m_levelID = levelID;
         level->m_levelType = GJLevelType::Main;
         level->m_levelName = data.levelName;
@@ -276,6 +272,7 @@ class $modify(LevelTools) {
 
         return level;
     }
+    #endif
 
 static std::string getAudioFileName(int id) {
         if (id == 17500) {
@@ -305,38 +302,62 @@ static std::string getAudioFileName(int id) {
     }
 };
 
+#ifdef GEODE_IS_IOS
+#include <Geode/modify/GameLevelManager.hpp>
+class $modify(GameLevelManager) {
+    GJGameLevel* getMainLevel(int levelID, bool dontGetLevelString) {
+        auto level = GameLevelManager::getMainLevel(levelID, dontGetLevelString);
+
+        static auto levels = loadLevels();
+        auto it = levels.find(levelID);
+        if (it != levels.end() && level) {
+            auto& data = it->second;
+            level->m_levelID = levelID;
+            level->m_levelType = GJLevelType::Main;
+            level->m_levelName = data.levelName;
+            level->m_difficulty = data.difficulty;
+            level->m_stars = data.stars;
+            level->m_requiredCoins = data.requiredCoins;
+            level->m_audioTrack = data.audioTrack;
+        }
+        return level;
+    }
+};
+#endif
+
 #include <vector>
 #include <algorithm>
 #include <Geode/modify/LevelSelectLayer.hpp>
 class $modify(LevelSelectLayer) {
     bool init(int page) {
-        if (!LevelSelectLayer::init(page))
+        static auto levels = loadLevels();
+
+        std::vector<int> levelIDs;
+        levelIDs.reserve(levels.size());
+        for (auto const& [id, data] : levels) {
+            levelIDs.push_back(id);
+        }
+        std::sort(levelIDs.begin(), levelIDs.end());
+
+        int targetPage = page;
+        auto foundIt = std::find(levelIDs.begin(), levelIDs.end(), page + 1);
+        if (foundIt != levelIDs.end()) {
+            targetPage = static_cast<int>(std::distance(levelIDs.begin(), foundIt));
+        }
+
+        if (!LevelSelectLayer::init(targetPage))
             return false;
 
         m_scrollLayer->m_dynamicObjects->removeAllObjects();
 
         auto dotsArray = CCArrayExt<CCSprite*>(m_scrollLayer->m_dots);
-
         for (CCSprite* dot : dotsArray) {
             dot->removeFromParent();
         }
-
         m_scrollLayer->m_dots->removeAllObjects();
-
-        static auto levels = loadLevels();
-
-        std::vector<int> levelIDs;
-        levelIDs.reserve(levels.size());
-
-        for (auto const& [id, data] : levels) {
-            levelIDs.push_back(id);
-        }
-
-        std::sort(levelIDs.begin(), levelIDs.end());
 
         for (int id : levelIDs) {
             auto level = GameLevelManager::get()->getMainLevel(id, true);
-
             if (level) {
                 m_scrollLayer->m_dynamicObjects->addObject(level);
             }
@@ -352,20 +373,18 @@ class $modify(LevelSelectLayer) {
         m_scrollLayer->m_dynamicObjects->addObject(theTower);
 
         auto batchNode = CCSpriteBatchNode::create("smallDot.png", 29);
-
         m_scrollLayer->addChild(batchNode, 5);
 
         for (int i = 0; i < m_scrollLayer->m_dynamicObjects->count(); i++) {
             auto sprite = CCSprite::create("smallDot.png");
-
             batchNode->addChild(sprite);
-
             m_scrollLayer->m_dots->addObject(sprite);
         }
 
         m_scrollLayer->updateDots(0.f);
         m_scrollLayer->updatePages();
         m_scrollLayer->repositionPagesLooped();
+        m_scrollLayer->instantMoveToPage(targetPage);
 
         return true;
     }
@@ -397,6 +416,7 @@ class $modify(AchievementManager) {
     void addManualAchievements() {
         AchievementManager::addManualAchievements();
 
+        #ifndef GEODE_IS_IOS
         this->addAchievement(
             "geometry.ach.ultimate.struction",
             "Ultimate Struction",
@@ -432,6 +452,7 @@ class $modify(AchievementManager) {
             "player_487_001.png",
             0
         );
+#endif
     }
 };
 
@@ -443,29 +464,45 @@ class $modify(PlayLayer) {
 
         if (!m_level) return;
 
-        if (m_level->m_levelID == 17500) {
+        if (m_level->m_levelID == 23) {
             if (m_isPracticeMode) {
                 if (!AchievementManager::sharedState()->isAchievementEarned("geometry.ach.ultimate.struction")) {
                     AchievementManager::sharedState()->reportAchievementWithID("geometry.ach.ultimate.struction", 100, false);
-                    GameManager::sharedState()->unlockColor(88, UnlockType::Col1);
+                    #if defined(GEODE_IS_MACOS) || defined(GEODE_IS_IOS)
+                        GameManager::sharedState()->m_valueKeeper->setObject(CCString::create("1"), "c0_88");
+                    #else
+                        GameManager::sharedState()->unlockColor(88, UnlockType::Col1);
+                    #endif
                 }
             } else {
                 if (!AchievementManager::sharedState()->isAchievementEarned("geometry.ach.ultimate.destruction")) {
                     AchievementManager::sharedState()->reportAchievementWithID("geometry.ach.ultimate.destruction", 100, false);
-                    GameManager::sharedState()->unlockIcon(486, IconType::Cube);
+                    #if defined(GEODE_IS_MACOS) || defined(GEODE_IS_IOS)
+                        GameManager::sharedState()->m_valueKeeper->setObject(CCString::create("1"), "i_486");
+                    #else
+                        GameManager::sharedState()->unlockIcon(486, IconType::Cube);
+                    #endif
                 }
             }
         }
-        else if (m_level->m_levelID == 17501) {
+        else if (m_level->m_levelID == 24) {
             if (m_isPracticeMode) {
                 if (!AchievementManager::sharedState()->isAchievementEarned("geometry.ach.active.inactive")) {
                     AchievementManager::sharedState()->reportAchievementWithID("geometry.ach.active.inactive", 100, false);
-                    GameManager::sharedState()->unlockColor(55, UnlockType::Col1);
+                    #if defined(GEODE_IS_MACOS) || defined(GEODE_IS_IOS)
+                        GameManager::sharedState()->m_valueKeeper->setObject(CCString::create("1"), "c0_55");
+                    #else
+                        GameManager::sharedState()->unlockColor(55, UnlockType::Col1);
+                    #endif
                 }
             } else {
                 if (!AchievementManager::sharedState()->isAchievementEarned("geometry.ach.active")) {
                     AchievementManager::sharedState()->reportAchievementWithID("geometry.ach.active", 100, false);
-                    GameManager::sharedState()->unlockIcon(487, IconType::Cube);
+                    #if defined(GEODE_IS_MACOS) || defined(GEODE_IS_IOS)
+                        GameManager::sharedState()->m_valueKeeper->setObject(CCString::create("1"), "i_487");
+                    #else
+                        GameManager::sharedState()->unlockIcon(487, IconType::Cube);
+                    #endif
                 }
             }
         }
