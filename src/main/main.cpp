@@ -5,241 +5,390 @@ using namespace geode::prelude;
 #include <Geode/utils/web.hpp>
 #include <Geode/loader/Event.hpp>
 #include <Geode/Geode.hpp>
+#include <Geode/ui/Popup.hpp>
+#include <Geode/ui/ProgressBar.hpp>
 #include <chrono>
 #include <fstream>
+#include <filesystem>
 #include <asp/fs.hpp>
+
 static TaskHolder<web::WebResponse> s_updateCheckTask;
 static TaskHolder<web::WebResponse> s_downloadTask;
+static bool s_updateDismissedThisSession = false;
 
-class ProgressPopupLayer : public CCLayerColor {
+class UpdateCompletePopup : public geode::Popup {
+protected:
+    bool init() override {
+        if (!Popup::init(300.f, 160.f)) return false;
+
+        this->setTitle("Update Complete");
+
+        auto winSize = m_mainLayer->getContentSize();
+
+        auto descLabel = CCLabelBMFont::create(
+            "RusDash has been successfully updated!\nRestart the game to apply changes.",
+            "chatFont.fnt"
+        );
+        descLabel->setAlignment(kCCTextAlignmentCenter);
+        descLabel->setScale(0.85f);
+        descLabel->setPosition({ winSize.width / 2.f, winSize.height / 2.f + 8.f });
+        m_mainLayer->addChild(descLabel);
+
+        auto btnSprite = ButtonSprite::create("Restart", "goldFont.fnt", "GJ_button_01.png", 0.85f);
+        auto btnItem = CCMenuItemSpriteExtra::create(
+            btnSprite,
+            this,
+            menu_selector(UpdateCompletePopup::onRestart)
+        );
+
+        auto menu = CCMenu::create();
+        menu->addChild(btnItem);
+        menu->setPosition({ winSize.width / 2.f, 34.f });
+        m_mainLayer->addChild(menu);
+
+        if (m_closeBtn) {
+            m_closeBtn->setVisible(false);
+        }
+
+        return true;
+    }
+
+    void onRestart(CCObject*) {
+        game::restart(true, false);
+    }
+
+    void keyBackClicked() override {
+
+    }
+
 public:
-    static ProgressPopupLayer* create() {
-        auto ret = new ProgressPopupLayer();
-        if (ret && ret->initWithColor(ccc4(0, 0, 0, 150))) {
+    static UpdateCompletePopup* create() {
+        auto ret = new UpdateCompletePopup();
+        if (ret && ret->init()) {
             ret->autorelease();
             return ret;
         }
         CC_SAFE_DELETE(ret);
         return nullptr;
     }
-
-    virtual bool init() {
-        if (!CCLayerColor::init()) return false;
-        return true;
-    }
-
-    virtual void onEnter() {
-        CCLayerColor::onEnter();
-        CCDirector::sharedDirector()->getTouchDispatcher()->addTargetedDelegate(this, -500, true);
-    }
-
-    virtual void onExit() {
-        CCDirector::sharedDirector()->getTouchDispatcher()->removeDelegate(this);
-        CCLayerColor::onExit();
-    }
-
-    virtual bool ccTouchBegan(CCTouch* touch, CCEvent* event) {
-        return true;
-    }
 };
 
-static ProgressPopupLayer* s_progressPopup = nullptr;
-static CCLabelBMFont* s_progressLabel = nullptr;
-static CCLabelBMFont* s_titleLabel = nullptr;
+class UpdateDownloadPopup : public geode::Popup {
+protected:
+    geode::ProgressBar* m_progressBar = nullptr;
+    CCLabelBMFont* m_percentLabel = nullptr;
+    CCLabelBMFont* m_mbLabel = nullptr;
 
-class ExitTrigger : public CCObject {
-public:
-    void onExit(CCObject*) {
-        game::restart(true, false);
-    }
-};
+    bool init(std::string const& downloadUrl) {
+        if (!Popup::init(340.f, 150.f)) return false;
 
-static ExitTrigger s_exitTrigger;
+        this->setTitle("Downloading Update...");
 
-void showRestartPopup() {
-    auto winSize = CCDirector::sharedDirector()->getWinSize();
-    auto runningScene = CCDirector::sharedDirector()->getRunningScene();
-    if (!runningScene) return;
+        if (m_closeBtn) {
+            m_closeBtn->setVisible(false);
+        }
 
-    s_progressPopup = ProgressPopupLayer::create();
-    s_progressPopup->setID("rusdash-restart-layer"_spr);
+        auto winSize = m_mainLayer->getContentSize();
+        float centerY = winSize.height / 2.f + 4.f;
 
-    auto bg = NineSlice::create("GJ_square01.png");
-    bg->setContentSize({ 280.0f, 140.0f });
-    bg->setPosition(winSize / 2);
-    s_progressPopup->addChild(bg);
+        m_progressBar = geode::ProgressBar::create(geode::ProgressBar::Style::Level);
+        m_progressBar->setFillColor({ 0, 255, 60 });
+        m_progressBar->setScale(0.95f);
+        float barX = winSize.width / 2.f - 20.f;
+        m_progressBar->setPosition({ barX, centerY });
+        m_mainLayer->addChild(m_progressBar, 2);
 
-    auto titleLabel = CCLabelBMFont::create("Update Complete", "goldFont.fnt");
-    titleLabel->setScale(0.75f);
-    titleLabel->setPosition(winSize.width / 2, winSize.height / 2 + 35);
-    s_progressPopup->addChild(titleLabel);
-
-    auto descLabel = CCLabelBMFont::create("RusDash has been successfully updated!", "chatFont.fnt");
-    descLabel->setScale(0.75f);
-    descLabel->setPosition(winSize.width / 2, winSize.height / 2 + 10);
-    s_progressPopup->addChild(descLabel);
-
-    auto btnSprite = ButtonSprite::create("Restart", "goldFont.fnt", "GJ_button_01.png");
-    auto btnItem = CCMenuItemSpriteExtra::create(
-        btnSprite,
-        s_progressPopup,
-        menu_selector(ExitTrigger::onExit)
-    );
-    btnItem->setTarget(&s_exitTrigger, menu_selector(ExitTrigger::onExit));
-
-    auto menu = CCMenu::create();
-    menu->addChild(btnItem);
-    menu->setPosition(winSize.width / 2, winSize.height / 2 - 30);
-    s_progressPopup->addChild(menu);
-
-    menu->setTouchPriority(-501);
-
-    runningScene->addChild(s_progressPopup, 1001);
-}
-
-void createProgressPopup() {
-    auto winSize = CCDirector::sharedDirector()->getWinSize();
-    auto runningScene = CCDirector::sharedDirector()->getRunningScene();
-    if (!runningScene) return;
-
-    s_progressPopup = ProgressPopupLayer::create();
-    s_progressPopup->setID("rusdash-progress-layer"_spr);
-
-    auto bg = NineSlice::create("GJ_square01.png");
-    bg->setContentSize({ 280.0f, 140.0f });
-    bg->setPosition(winSize / 2);
-    s_progressPopup->addChild(bg);
-
-    s_titleLabel = CCLabelBMFont::create("RusDash Update Found", "goldFont.fnt");
-    s_titleLabel->setScale(0.75f);
-    s_titleLabel->setPosition(winSize.width / 2, winSize.height / 2 + 35);
-    s_progressPopup->addChild(s_titleLabel);
-
-    s_progressLabel = CCLabelBMFont::create("0%", "bigFont.fnt");
-    s_progressLabel->setScale(0.8f);
-    s_progressLabel->setPosition(winSize.width / 2, winSize.height / 2 - 15);
-    s_progressPopup->addChild(s_progressLabel);
-
-    runningScene->addChild(s_progressPopup, 1000);
-}
-
-void downloadLatestVersion(std::string const& downloadUrl) {
-    auto newModPath = dirs::getModsDir() / (Mod::get()->getID() + ".geode.new");
-
-    Loader::get()->queueInMainThread([]() {
-        createProgressPopup();
-    });
-
-    auto req = web::WebRequest();
-    req.header("User-Agent", "RusDash-Updater");
-
-    req.onProgress([](web::WebProgress const& progress) {
-        if (!s_progressLabel) return;
-
-        double downloaded = static_cast<double>(progress.downloaded());
-
-        Loader::get()->queueInMainThread([downloaded]() {
-            if (!s_progressLabel) return;
-            
-            double downloadedMB = downloaded / (1024.0 * 1024.0);
-            s_progressLabel->setString(fmt::format("{:.1f} MB downloaded", downloadedMB).c_str());
+        m_percentLabel = CCLabelBMFont::create("0%", "bigFont.fnt");
+        m_percentLabel->setAnchorPoint({ 0.f, 0.5f });
+        m_percentLabel->setScale(0.45f);
+        m_percentLabel->setPosition({
+            barX + m_progressBar->getScaledContentWidth() / 2.f + 8.f,
+            centerY + 1.f
         });
-    });
+        m_mainLayer->addChild(m_percentLabel, 3);
 
-    s_downloadTask.spawn(
-        req.get(downloadUrl),
-        [newModPath](web::WebResponse res) {
-            if (!res.ok() || res.code() != 200) {
-                log::error("Dropbox download failed. HTTP {}", res.code());
-                Loader::get()->queueInMainThread([]() {
-                    s_progressLabel = nullptr;
-                    s_titleLabel = nullptr;
-                    if (s_progressPopup) {
-                        s_progressPopup->removeFromParentAndCleanup(true);
-                        s_progressPopup = nullptr;
-                    }
+        m_mbLabel = CCLabelBMFont::create("0.0 MB downloaded", "chatFont.fnt");
+        m_mbLabel->setScale(0.8f);
+        m_mbLabel->setPosition({ winSize.width / 2.f, centerY - 24.f });
+        m_mainLayer->addChild(m_mbLabel, 3);
 
-                    Notification::create("Download failed!", NotificationIcon::Error, 3.0f)->show();
-                });
-                return;
+        this->startDownload(downloadUrl);
+        return true;
+    }
+
+    void keyBackClicked() override {
+
+    }
+
+    void updateProgress(double downloadedBytes, double totalBytes) {
+        double downloadedMB = downloadedBytes / (1024.0 * 1024.0);
+
+        if (totalBytes > 0.0) {
+            double totalMB = totalBytes / (1024.0 * 1024.0);
+            m_mbLabel->setString(fmt::format("{:.1f} / {:.1f} MB", downloadedMB, totalMB).c_str());
+
+            float percent = std::clamp(static_cast<float>((downloadedBytes / totalBytes) * 100.0), 0.f, 100.f);
+            m_percentLabel->setString(fmt::format("{}%", static_cast<int>(percent)).c_str());
+
+            if (m_progressBar) {
+                m_progressBar->updateProgress(percent);
             }
+        } else {
+            m_mbLabel->setString(fmt::format("{:.1f} MB downloaded", downloadedMB).c_str());
+            m_percentLabel->setString("...");
+        }
+    }
 
-            auto bytes = res.data();
-            std::ofstream file(newModPath.string(), std::ios::binary);
+    void startDownload(std::string const& downloadUrl) {
+        auto newModPath = dirs::getModsDir() / (Mod::get()->getID() + ".geode.new");
 
-            if (file.is_open()) {
-                file.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
-                file.close();
-                log::info("New version staged as .geode.new!");
-                auto unzippedDir = dirs::getGeodeDir() / "unzipped" / Mod::get()->getID();
-                auto cachedManifest = unzippedDir / "mod.json";
-                if (cachedManifest.exists()) {
-                    (void)asp::fs::remove(cachedManifest);
+        auto req = web::WebRequest();
+        req.header("User-Agent", "RusDash-Updater");
+
+        Ref<UpdateDownloadPopup> self = this;
+
+        req.onProgress([self](web::WebProgress const& progress) {
+            double downloaded = static_cast<double>(progress.downloaded());
+            double total = static_cast<double>(progress.downloadTotal());
+
+            Loader::get()->queueInMainThread([self, downloaded, total]() {
+                if (self && self->getParent()) {
+                    self->updateProgress(downloaded, total);
+                }
+            });
+        });
+
+        s_downloadTask.spawn(
+            req.get(downloadUrl),
+            [self, newModPath](web::WebResponse res) {
+                if (!res.ok() || res.code() != 200) {
+                    log::error("Update download failed. HTTP {}", res.code());
+                    Loader::get()->queueInMainThread([self]() {
+                        if (self) self->onClose(nullptr);
+                        Notification::create("Download failed!", NotificationIcon::Error, 3.0f)->show();
+                    });
+                    return;
                 }
 
-                Loader::get()->queueInMainThread([]() {
-                    s_progressLabel = nullptr;
-                    s_titleLabel = nullptr;
-                    if (s_progressPopup) {
-                        s_progressPopup->removeFromParentAndCleanup(true);
-                        s_progressPopup = nullptr;
+                auto bytes = res.data();
+                if (bytes.empty()) {
+                    Loader::get()->queueInMainThread([self]() {
+                        if (self) self->onClose(nullptr);
+                        Notification::create("Downloaded file is empty!", NotificationIcon::Error, 3.0f)->show();
+                    });
+                    return;
+                }
+
+                std::ofstream file(newModPath.string(), std::ios::binary | std::ios::trunc);
+                if (file.is_open()) {
+                    file.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+                    file.close();
+                    log::info("New version staged as .geode.new ({} bytes)", bytes.size());
+
+                    auto currentModPath = dirs::getModsDir() / (Mod::get()->getID() + ".geode");
+                    auto rmRes = asp::fs::remove(currentModPath);
+                    if (rmRes.isOk()) {
+                        (void)asp::fs::rename(newModPath, currentModPath);
                     }
-                    showRestartPopup();
-                });
-            } else {
-                Loader::get()->queueInMainThread([]() {
-                    s_progressLabel = nullptr;
-                    s_titleLabel = nullptr;
-                    if (s_progressPopup) {
-                        s_progressPopup->removeFromParentAndCleanup(true);
-                        s_progressPopup = nullptr;
+
+                    if (auto unzippedDirRes = (dirs::getGeodeDir() / "unzipped" / Mod::get()->getID()).toStdPath(); unzippedDirRes.isOk()) {
+                        auto unzippedDir = unzippedDirRes.unwrap();
+                        std::error_code ec;
+                        if (std::filesystem::exists(unzippedDir, ec)) {
+                            std::filesystem::remove_all(unzippedDir, ec);
+                        }
                     }
-                    Notification::create("Installation failed!", NotificationIcon::Error, 3.0f)->show();
-                });
+
+                    Loader::get()->queueInMainThread([self]() {
+                        if (self) self->onClose(nullptr);
+                        if (auto popup = UpdateCompletePopup::create()) {
+                            popup->show();
+                        }
+                    });
+                } else {
+                    Loader::get()->queueInMainThread([self]() {
+                        if (self) self->onClose(nullptr);
+                        Notification::create("Installation failed!", NotificationIcon::Error, 3.0f)->show();
+                    });
+                }
+            }
+        );
+    }
+
+public:
+    static UpdateDownloadPopup* create(std::string const& downloadUrl) {
+        auto ret = new UpdateDownloadPopup();
+        if (ret && ret->init(downloadUrl)) {
+            ret->autorelease();
+            return ret;
+        }
+        CC_SAFE_DELETE(ret);
+        return nullptr;
+    }
+};
+
+class UpdateAvailablePopup : public geode::Popup {
+protected:
+    std::string m_downloadUrl;
+    bool m_isCritical = false;
+
+    bool init(std::string const& downloadUrl, bool isCritical) {
+        if (!Popup::init(360.f, isCritical ? 200.f : 185.f)) return false;
+
+        m_downloadUrl = downloadUrl;
+        m_isCritical = isCritical;
+        this->setTitle("Update Available");
+
+        auto winSize = m_mainLayer->getContentSize();
+
+        std::string descText = isCritical
+            ? "You are currently using an outdated version of <cy>RusDash</c>.\n"
+              "A new update is ready with <cg>new features</c>, improvements, and bug fixes!\n"
+              "<cr>This is a critical update. You must update to continue playing.</c>"
+            : "You are currently using an outdated version of <cy>RusDash</c>.\n"
+              "A new update is ready with <cg>new features</c>, improvements, and bug fixes!";
+
+        auto descArea = MDTextArea::create(
+            descText,
+            { winSize.width - 45.f, isCritical ? 95.f : 80.f }
+        );
+        descArea->setAnchorPoint({ 0.5f, 0.5f });
+        descArea->setPosition({ winSize.width / 2.f, winSize.height / 2.f + 8.f });
+        if (auto bg = descArea->getChildByType<CCScale9Sprite>(0)) {
+            bg->setVisible(false);
+        }
+        m_mainLayer->addChild(descArea);
+
+        auto updateSpr = ButtonSprite::create("Update now", "goldFont.fnt", "GJ_button_01.png", 0.8f);
+        auto updateBtn = CCMenuItemSpriteExtra::create(
+            updateSpr,
+            this,
+            menu_selector(UpdateAvailablePopup::onUpdateNow)
+        );
+
+        auto menu = CCMenu::create();
+        menu->addChild(updateBtn);
+
+        if (!isCritical) {
+            auto laterSpr = ButtonSprite::create("Maybe Later", "goldFont.fnt", "GJ_button_06.png", 0.8f);
+            auto laterBtn = CCMenuItemSpriteExtra::create(
+                laterSpr,
+                this,
+                menu_selector(UpdateAvailablePopup::onMaybeLater)
+            );
+            menu->addChild(laterBtn);
+            menu->alignItemsHorizontallyWithPadding(15.f);
+        } else {
+            if (m_closeBtn) {
+                m_closeBtn->setVisible(false);
             }
         }
-    );
-}
+
+        menu->setPosition({ winSize.width / 2.f, 32.f });
+        m_mainLayer->addChild(menu);
+
+        return true;
+    }
+
+    void onUpdateNow(CCObject*) {
+        std::string url = m_downloadUrl;
+        Popup::onClose(nullptr);
+        if (auto dlPopup = UpdateDownloadPopup::create(url)) {
+            dlPopup->show();
+        }
+    }
+
+    void onMaybeLater(CCObject*) {
+        if (m_isCritical) return;
+        s_updateDismissedThisSession = true;
+        Popup::onClose(nullptr);
+    }
+
+    void onClose(CCObject* sender) override {
+        if (m_isCritical) return;
+        s_updateDismissedThisSession = true;
+        Popup::onClose(sender);
+    }
+
+    void keyBackClicked() override {
+        if (m_isCritical) return;
+        s_updateDismissedThisSession = true;
+        Popup::keyBackClicked();
+    }
+
+public:
+    static UpdateAvailablePopup* create(std::string const& downloadUrl, bool isCritical) {
+        auto ret = new UpdateAvailablePopup();
+        if (ret && ret->init(downloadUrl, isCritical)) {
+            ret->autorelease();
+            return ret;
+        }
+        CC_SAFE_DELETE(ret);
+        return nullptr;
+    }
+};
 
 #include <Geode/modify/MenuLayer.hpp>
 class $modify(MyMenuLayer, MenuLayer) {
     bool init() {
         std::string modVersion = Mod::get()->getVersion().toVString();
+
         #ifdef BRELEASE
-        std::string body = "modVersion=" + modVersion;
+        if (!s_updateDismissedThisSession) {
+            std::string body = "modVersion=" + modVersion;
 
-        auto req = web::WebRequest();
-        req.bodyString(body);
-        req.timeout(asp::Duration(15, 0));
+            auto req = web::WebRequest();
+            req.bodyString(body);
+            req.timeout(asp::Duration(15, 0));
 
-        std::string url = Mod::get()->getSettingValue<bool>("enable-mirror") ? "https://rustps.online/database/getGJVersion22.php" : "https://www.rustps.online/database/getGJVersion22.php";
+            std::string url = Mod::get()->getSettingValue<bool>("enable-mirror")
+                ? "https://rustps.online/database/getGJVersion22.php"
+                : "https://www.rustps.online/database/getGJVersion22.php";
 
-        s_updateCheckTask.spawn(
-            req.post(url),
-            [](web::WebResponse res) {
-                if (!res.ok()) return;
+            s_updateCheckTask.spawn(
+                req.post(url),
+                [](web::WebResponse res) {
+                    if (!res.ok()) return;
 
-                auto body = res.string();
-                if (!body) return;
+                    auto body = res.string();
+                    if (!body) return;
 
-                std::string responseStr = body.unwrap();
+                    std::string responseStr = body.unwrap();
 
-                while (!responseStr.empty() && std::isspace(static_cast<unsigned char>(responseStr.back()))) responseStr.pop_back();
-                while (!responseStr.empty() && std::isspace(static_cast<unsigned char>(responseStr.front()))) responseStr.erase(responseStr.begin());
+                    while (!responseStr.empty() && std::isspace(static_cast<unsigned char>(responseStr.back()))) responseStr.pop_back();
+                    while (!responseStr.empty() && std::isspace(static_cast<unsigned char>(responseStr.front()))) responseStr.erase(responseStr.begin());
 
-                if (responseStr == "1" || responseStr.empty()) return;
+                    if (responseStr == "1" || responseStr == "true" || responseStr.empty()) return;
 
-                std::string downloadUrl = responseStr;
+                    std::string downloadUrl;
+                    bool isCritical = false;
 
-                Loader::get()->queueInMainThread([downloadUrl]() {
-                    downloadLatestVersion(downloadUrl);
-                });
-            }
-        );
+                    if (auto sepPos = responseStr.find('|'); sepPos != std::string::npos) {
+                        std::string typeStr = responseStr.substr(0, sepPos);
+                        downloadUrl = responseStr.substr(sepPos + 1);
+                        if (typeStr == "critical" || typeStr == "1" || typeStr == "true") {
+                            isCritical = true;
+                        }
+                    }
+                    else {
+                        downloadUrl = responseStr;
+                    }
+
+                    if (!downloadUrl.starts_with("http://") && !downloadUrl.starts_with("https://")) return;
+
+                    Loader::get()->queueInMainThread([downloadUrl, isCritical]() {
+                        if (!isCritical && s_updateDismissedThisSession) return;
+                        if (auto popup = UpdateAvailablePopup::create(downloadUrl, isCritical)) {
+                            popup->show();
+                        }
+                    });
+                }
+            );
+        }
         #endif
 
         if (!MenuLayer::init()) return false;
-        
+
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         auto themesButton = Button::createWithNode(
             CircleButtonSprite::createWithSpriteFrameName("tabsek.png"_spr, 0.85f, CircleBaseColor::Blue, CircleBaseSize::MediumAlt),
@@ -291,11 +440,23 @@ $on_mod(Loaded) {
     if (stagedModPath.exists()) {
         if (currentModPath.exists()) {
             auto rm = asp::fs::remove(currentModPath);
-            if (rm.isErr()) log::error("Failed to remove old mod: {}", rm.unwrapErr());
+            if (rm.isErr()) {
+                log::warn("Could not remove old .geode directly, trying rename fallback: {}", rm.unwrapErr());
+                auto backupPath = dirs::getModsDir() / (Mod::get()->getID() + ".geode.old");
+                (void)asp::fs::remove(backupPath);
+                (void)asp::fs::rename(currentModPath, backupPath);
+            }
         }
         auto ren = asp::fs::rename(stagedModPath, currentModPath);
         if (ren.isOk()) {
             log::info("RusDash successfully auto-replaced on startup!");
+            if (auto unzippedDirRes = (dirs::getGeodeDir() / "unzipped" / Mod::get()->getID()).toStdPath(); unzippedDirRes.isOk()) {
+                auto unzippedDir = unzippedDirRes.unwrap();
+                std::error_code ec;
+                if (std::filesystem::exists(unzippedDir, ec)) {
+                    std::filesystem::remove_all(unzippedDir, ec);
+                }
+            }
             game::restart(true, false);
         } else {
             log::error("Failed to apply update on startup: {}", ren.unwrapErr());

@@ -7,7 +7,7 @@
 	},
 	"id": "tabz.rusdash",
 	"name": "\u200BRusDash",
-	"version": "v1.1.2",
+	"version": "v1.1.22",
 	"developers": ["Tabz", "CMDs"],
 	"trailer": false,
 	"description": "Geode modding GDPS project",
@@ -62,7 +62,7 @@
 			"default": false
 		}
 	},
-	"resources": {
+		"resources": {
 		"spritesheets": {
 			"RD_modSheet01": [
 				"resources/*.png"
@@ -84,7 +84,15 @@
 			"resources/levels.txt",
 			"resources/badges/*.png",
 			"resources/Active.mp3",
-			"resources/UltimateDestruction.mp3"
+			"resources/UltimateDestruction.mp3",
+			"resources/tabz.rusdash/lang/*.json",
+			"resources/tabz.rusdash/levels/*.txt",
+			"resources/tabz.rusdash/resources/*.png",
+			"resources/tabz.rusdash/resources/*.fnt",
+			"resources/tabz.rusdash/resources/*.plist",
+			"resources/tabz.rusdash/resources/*.mp3",
+			"resources/tabz.rusdash/resources/geode.loader/*.png",
+			"resources/tabz.rusdash/resources/geode.loader/*.fnt"
 		]
 	},
 	"api": {
