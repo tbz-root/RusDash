@@ -3,7 +3,9 @@
 	"early-load": true,
 	"gd": {
 		"win": "2.2091",
-		"android": "2.2091"
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"id": "tabz.rusdash",
 	"name": "\u200BRusDash",
