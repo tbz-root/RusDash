@@ -1,53 +1,71 @@
-using namespace geode::prelude;
-
+#include <Geode/Geode.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/modify/MenuLayer.hpp>
+
+using namespace geode::prelude;
+
 class $modify(SocialsMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
 
-        this->getChildByID("social-media-menu")->getChildByID("robtop-logo-button")->setVisible(false);
-        this->getChildByID("social-media-menu")->getChildByID("facebook-button")->setVisible(false);
-        this->getChildByID("social-media-menu")->getChildByID("twitter-button")->setVisible(false);
-        this->getChildByID("social-media-menu")->getChildByID("twitch-button")->setVisible(false);
-        this->getChildByID("social-media-menu")->getChildByID("discord-button")->setPosition(this->getChildByID("social-media-menu")->getChildByID("facebook-button")->getPosition());
+        auto socialMenu = this->getChildByID("social-media-menu");
+        if (!socialMenu) return true;
+
+        auto robtopBtn = socialMenu->getChildByID("robtop-logo-button");
+        auto fbBtn = socialMenu->getChildByID("facebook-button");
+        auto twitterBtn = socialMenu->getChildByID("twitter-button");
+        auto twitchBtn = socialMenu->getChildByID("twitch-button");
+        auto discordBtn = typeinfo_cast<CCMenuItemSpriteExtra*>(socialMenu->getChildByID("discord-button"));
+        auto youtubeBtn = typeinfo_cast<CCMenuItemSpriteExtra*>(socialMenu->getChildByID("youtube-button"));
+
+        if (robtopBtn) robtopBtn->setVisible(false);
+        if (fbBtn) fbBtn->setVisible(false);
+        if (twitterBtn) twitterBtn->setVisible(false);
+        if (twitchBtn) twitchBtn->setVisible(false);
+
+        if (discordBtn) {
+            if (fbBtn) discordBtn->setPosition(fbBtn->getPosition());
+            discordBtn->setTarget(this, menu_selector(SocialsMenuLayer::onCustomDiscord));
+        }
+
+        if (youtubeBtn) {
+            youtubeBtn->setTarget(this, menu_selector(SocialsMenuLayer::onCustomYouTube));
+        }
 
         auto telegramSprite = CCSprite::createWithSpriteFrameName("gj_telegramIcon_001.png"_spr);
-        telegramSprite->setScale(0.8f);
-
-        auto telegramButton = CCMenuItemSpriteExtra::create(
-            telegramSprite,
-            this,
-            menu_selector(SocialsMenuLayer::onTelegram)
-        );
-
-        telegramButton->setPosition(this->getChildByID("social-media-menu")->getChildByID("twitter-button")->getPosition());
-        telegramButton->setID("telegram-button");
-
-        this->getChildByID("social-media-menu")->addChild(telegramButton);
+        if (telegramSprite) {
+            telegramSprite->setScale(0.8f);
+            auto telegramButton = CCMenuItemSpriteExtra::create(
+                telegramSprite,
+                this,
+                menu_selector(SocialsMenuLayer::onTelegram)
+            );
+            if (twitterBtn) telegramButton->setPosition(twitterBtn->getPosition());
+            telegramButton->setID("telegram-button");
+            socialMenu->addChild(telegramButton);
+        }
 
         auto rusDashSprite = CCSprite::createWithSpriteFrameName("textLogo.png"_spr);
-        rusDashSprite->setScale(0.092f);
-
-        auto rusDashButton = CCMenuItemSpriteExtra::create(
-            rusDashSprite,
-            this,
-            menu_selector(SocialsMenuLayer::onRusDash)
-        );
-
-        rusDashButton->setPosition(this->getChildByID("social-media-menu")->getChildByID("robtop-logo-button")->getPosition());
-        rusDashButton->setID("rusdash-button");
-
-        this->getChildByID("social-media-menu")->addChild(rusDashButton);
+        if (rusDashSprite) {
+            rusDashSprite->setScale(0.092f);
+            auto rusDashButton = CCMenuItemSpriteExtra::create(
+                rusDashSprite,
+                this,
+                menu_selector(SocialsMenuLayer::onRusDash)
+            );
+            if (robtopBtn) rusDashButton->setPosition(robtopBtn->getPosition());
+            rusDashButton->setID("rusdash-button");
+            socialMenu->addChild(rusDashButton);
+        }
 
         return true;
     }
 
-    void onYouTube(CCObject* sender) {
+    void onCustomYouTube(CCObject* sender) {
         web::openLinkInBrowser("https://www.youtube.com/@tbzroot");
     }
 
-    void onDiscord(CCObject* sender) {
+    void onCustomDiscord(CCObject* sender) {
         web::openLinkInBrowser("https://discord.com/invite/WyFPMG6x9a");
     }
 
@@ -56,6 +74,10 @@ class $modify(SocialsMenuLayer, MenuLayer) {
     }
 
     void onRusDash(CCObject* sender) {
-        Mod::get()->getSettingValue<bool>("enable-mirror") ? web::openLinkInBrowser("https://rustps.online/database/dashboard") : web::openLinkInBrowser("https://www.rustps.online/database/dashboard");
+        if (Mod::get()->getSettingValue<bool>("enable-mirror")) {
+            web::openLinkInBrowser("https://rustps.online/database/dashboard");
+        } else {
+            web::openLinkInBrowser("https://www.rustps.online/database/dashboard");
+        }
     }
 };
