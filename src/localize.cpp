@@ -1096,10 +1096,10 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
             CCPoint anchor = mbf->getAnchorPoint();
 
             mbf->removeAllChildrenWithCleanup(true);
-        #if defined(GEODE_IS_IOS)
+    #if defined(GEODE_IS_IOS)
             if (auto tempMbf = MultilineBitmapFont::createWithFont(
                 fnt.c_str(), cleanText, scale, width > 0.f ? width : 300.f,
-                anchor, 0, true
+                anchor, 0, true, false, 0, 0.f
             )) {
                 mbf->setContentSize(tempMbf->getContentSize());
                 if (auto tempChildren = tempMbf->getChildren()) {
@@ -1112,7 +1112,7 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
                     }
                 }
             }
-        #else
+    #else
             mbf->initWithFont(
                 fnt.c_str(), cleanText, scale, width > 0.f ? width : 300.f,
                 anchor, 0, true, false, 0, 0.f
@@ -1229,14 +1229,14 @@ static void locOnSceneChanged() {
 class $modify(LocMultilineBitmapFontIOS, MultilineBitmapFont) {
     static MultilineBitmapFont* createWithFont(
         char const* font, std::string text, float scale, float width,
-        CCPoint anchor, int height, bool disableColor
+        CCPoint anchor, int height, bool disableColor, bool p7, int p8, float p9
     ) {
         if (g_locEnabled && !g_locInHook) {
             if (auto found = locFind(nullptr, text)) {
                 auto [cleanText, spans] = locParseColorTags(found->text);
                 g_locInHook = true;
                 auto mbf = MultilineBitmapFont::createWithFont(
-                    font, cleanText, scale, width, anchor, height, true
+                    font, cleanText, scale, width, anchor, height, true, p7, p8, p9
                 );
                 g_locInHook = false;
 
@@ -1251,7 +1251,7 @@ class $modify(LocMultilineBitmapFontIOS, MultilineBitmapFont) {
             }
         }
         return MultilineBitmapFont::createWithFont(
-            font, text, scale, width, anchor, height, disableColor
+            font, text, scale, width, anchor, height, disableColor, p7, p8, p9
         );
     }
 };
