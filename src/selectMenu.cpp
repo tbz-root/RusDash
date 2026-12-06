@@ -8,7 +8,7 @@ bool ThemePopup::init() {
     if (!Popup::init(280.f, 220.f, "GJ_square01.png"))
         return false;
 
-    this->setTitle("Select Theme");
+    this->setTitle("Выберите тему");
 
     m_settingsBtn = Button::createWithSpriteFrameName(
         "GJ_optionsBtn_001.png",
@@ -55,7 +55,7 @@ void ThemePopup::fetchAvailableThemes() {
             }
 
             if (response.code() != 200) {
-                FLAlertLayer::create("Error", "Failed to load themes", "OK")->show();
+                FLAlertLayer::create("Ошибка", "Невозможно загрузить список тем.", "OK")->show();
                 return;
             }
 
@@ -77,7 +77,7 @@ void ThemePopup::fetchAvailableThemes() {
             }
 
             if (themes.empty()) {
-                auto label = CCLabelBMFont::create("No themes available", "bigFont.fnt");
+                auto label = CCLabelBMFont::create("У вас нет доступных тем.", "bigFont.fnt");
                 label->setScale(0.5f);
                 label->setPosition(m_mainLayer->getContentSize() / 2);
                 m_mainLayer->addChild(label);
@@ -134,13 +134,13 @@ void ThemePopup::onSelectTheme(CCObject* sender) {
                 std::string responseStr = response.string().unwrapOr("-1");
 
                 if (responseStr == "1") {
-                    FLAlertLayer::create("Success", "Theme successfully applied!", "OK")->show();
+                    FLAlertLayer::create("Успешно", "Вы успешно применили тему!", "OK")->show();
                     this->onClose(nullptr);
                 } else {
-                    FLAlertLayer::create("Error", "Server rejected theme change", "OK")->show();
+                    FLAlertLayer::create("Ошибка", "Сервер отказал в смене темы.", "OK")->show();
                 }
             } else {
-                FLAlertLayer::create("Error", "Failed to connect to server", "OK")->show();
+                FLAlertLayer::create("Ошибка", "Невозможно подключиться к серверу.", "OK")->show();
             }
         }
     );

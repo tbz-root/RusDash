@@ -1,152 +1,784 @@
 {
-    "search.quick-placeholder": {
-        "text": "Enter a level, user or id",
-        "parent": "search-bar",
-        "layer": "LevelSearchLayer"
+    "LevelSearchLayer": {
+        "search.quick-placeholder": {
+            "text": "Enter a level, user or id",
+            "parent": "search-bar",
+            "maxWidth": 210
+        },
+        "searchlist.quick-placeholder": {
+            "text": "Enter a list or id",
+            "parent": "search-bar",
+            "maxWidth": 210
+        },
+        "search.quick-search-label": {
+            "text": "Quick Search",
+            "node": "quick-search-title",
+            "maxWidth": 150
+        },
+        "search.quick-search-downloads": {
+            "text": "Downloads",
+            "maxWidth": 82
+        },
+        "search.quick-search-likes": {
+            "text": "Likes",
+            "maxWidth": 82
+        },
+        "search.quick-search-hyped": {
+            "text": "Hyped",
+            "maxWidth": 82
+        },
+        "search.quick-search-trending": {
+            "text": "Trending",
+            "maxWidth": 82
+        },
+        "search.quick-search-recent": {
+            "text": "Recent",
+            "maxWidth": 82
+        },
+        "search.quick-search-magic": {
+            "text": "Magic",
+            "maxWidth": 82
+        },
+        "search.quick-search-awarded": {
+            "text": "Awarded",
+            "maxWidth": 82
+        },
+        "search.quick-search-followed": {
+            "text": "Followed",
+            "maxWidth": 82
+        },
+        "search.quick-search-friends": {
+            "text": "Friends",
+            "maxWidth": 82
+        },
+        "search.filters-label": {
+            "text": "Filters",
+            "node": "filters-title",
+            "maxWidth": 120
+        }
     },
-    "searchlist.quick-placeholder": {
-        "text": "Enter a list or id",
-        "parent": "search-bar",
-        "layer": "LevelSearchLayer"
+    "GJListLayer": {
+        "browse.title.online": {
+            "text": "Online Levels",
+            "node": "title",
+            "maxWidth": 240
+        },
+        "browse.title.myonlinelevels": {
+            "text": "My Online Levels",
+            "node": "title",
+            "maxWidth": 240
+        },
+        "browse.title.mappacks": {
+            "text": "Map Packs",
+            "node": "title",
+            "maxWidth": 240
+        }
     },
-
-    "search.quick-search-label": {
-        "text": "Quick Search",
-        "node": "quick-search-title",
-        "layer": "LevelSearchLayer"
+    "InfoLayer": {
+        "comments.load-comments": {
+            "text": "Load Comments",
+            "maxWidth": 130
+        }
     },
-
-
-    "search.quick-search-downloads": {
-        "text": "Downloads",
-        "layer": "LevelSearchLayer"
+    "LevelPage": {
+        "levelpage.normal-mode-label": {
+            "text": "Normal Mode",
+            "node": "normal-mode-label",
+            "maxWidth": 140
+        },
+        "levelpage.practice-mode-label": {
+            "text": "Practice Mode",
+            "node": "practice-mode-label",
+            "maxWidth": 140
+        }
     },
-    "search.quick-search-likes": {
-        "text": "Likes",
-        "layer": "LevelSearchLayer"
+    "EditLevelLayer": {
+        "levelpreview.verifed": {
+            "text": "Verifed",
+            "parent": "level-verified",
+            "maxWidth": 90
+        },
+        "levelpreview.unverifed": {
+            "text": "Unverifed",
+            "parent": "level-verified",
+            "maxWidth": 90
+        }
     },
-    "search.quick-search-hyped": {
-        "text": "Hyped",
-        "layer": "LevelSearchLayer"
+    "LevelCell": {
+        "levelcell.verifed": {
+            "text": "Verifed",
+            "node": "info-label",
+            "maxWidth": 80
+        },
+        "levelcell.unverifed": {
+            "text": "Unverifed",
+            "node": "info-label",
+            "maxWidth": 80
+        }
     },
-    "search.quick-search-trending": {
-        "text": "Trending",
-        "layer": "LevelSearchLayer"
+    "PurchaseItemPopup": {
+        "itempopup.buyitem": {
+            "text": "Buy Item",
+            "node": "title",
+            "parent": "main-layer",
+            "maxWidth": 180
+        }
     },
-    "search.quick-search-recent": {
-        "text": "Recent",
-        "layer": "LevelSearchLayer"
+    "LevelSelectLayer": {
+        "downloadsoundtrack.button": {
+            "text": "Download the soundtrack",
+            "node": "download-soundtrack-label",
+            "parent": "download-soundtrack-button",
+            "maxWidth": 170
+        }
     },
-    "search.quick-search-magic": {
-        "text": "Magic",
-        "layer": "LevelSearchLayer"
+    "LevelBrowserLayer": {
+        "savedlevels.title": {
+            "text": "Saved Levels",
+            "node": "title",
+            "parent": "GJListLayer",
+            "maxWidth": 240
+        }
     },
-    "search.quick-search-awarded": {
-        "text": "Awarded",
-        "layer": "LevelSearchLayer"
+    "OptionsLayer": {
+        "settings.title": {
+            "text": "Settings",
+            "node": "title",
+            "parent": "background",
+            "maxWidth": 180
+        },
+        "settings.music.title": {
+            "text": "Music",
+            "node": "music-label",
+            "parent": "main-layer",
+            "maxWidth": 85
+        },
+        "settings.sfx.title": {
+            "text": "SFX",
+            "node": "sfx-label",
+            "parent": "main-layer",
+            "maxWidth": 85
+        },
+        "settings.menumusic.label": {
+            "text": "Menu\nMusic",
+            "node": "menu-music-label",
+            "parent": "main-layer",
+            "maxWidth": 80
+        },
+        "settings.account.button": {
+            "text": "Account",
+            "maxWidth": 82
+        },
+        "settings.options.button": {
+            "text": "Options",
+            "maxWidth": 82
+        },
+        "settings.graphics.button": {
+            "text": "Graphics",
+            "maxWidth": 82
+        },
+        "settings.rate.button": {
+            "text": "Rate",
+            "maxWidth": 82
+        },
+        "settings.parent.button": {
+            "text": "Parent",
+            "maxWidth": 82
+        },
+        "settings.help.button": {
+            "text": "Help",
+            "maxWidth": 82
+        }
     },
-    "search.quick-search-followed": {
-        "text": "Followed",
-        "layer": "LevelSearchLayer"
+    "AccountLayer": {
+        "settings.account.title": {
+            "text": "Account",
+            "maxWidth": 180
+        },
+        "settings.account.load": {
+            "text": "Load",
+            "maxWidth": 95
+        },
+        "settings.account.more": {
+            "text": "More",
+            "maxWidth": 95
+        }
     },
-    "search.quick-search-friends": {
-        "text": "Friends",
-        "layer": "LevelSearchLayer"
+    "AccountHelpLayer": {
+        "settings.account.accounthelp.title": {
+            "text": "Account Help",
+            "maxWidth": 200
+        },
+        "settings.account.accounthelp.rl": {
+            "text": "Refresh Login",
+            "maxWidth": 120
+        },
+        "settings.account.accounthelp.ma": {
+            "text": "Manage Account",
+            "maxWidth": 120
+        },
+        "settings.account.accounthelp.ua": {
+            "text": "Unlink Account",
+            "maxWidth": 120
+        }
     },
-
-
-    "search.filters-label": {
-        "text": "Filters",
-        "node": "filters-title",
-        "layer": "LevelSearchLayer"
-    },
-
-
-    "browse.title.online": {
-        "text": "Online Levels",
-        "node": "title",
-        "layer": "GJListLayer"
-    },
-    "browse.title.mylevels": {
-        "text": "My Levels",
-        "node": "title",
-        "layer": "GJListLayer"
-    },
-    "browse.title.myonlinelevels": {
-        "text": "My Online Levels",
-        "node": "title",
-        "layer": "GJListLayer"
-    },
-    "browse.title.mappacks": {
-        "text": "Map Packs",
-        "node": "title",
-        "layer": "GJListLayer"
-    },
-
-
-    "comments.load-comments": {
-        "text": "Load Comments",
-        "layer": "InfoLayer"
-    },
-
-
-    "levelpage.normal-mode-label": {
-        "text": "Normal Mode",
-        "node": "normal-mode-label",
-        "layer": "LevelPage"
-    },
-    "levelpage.practice-mode-label": {
-        "text": "Practice Mode",
-        "node": "practice-mode-label",
-        "layer": "LevelPage"
-    },
-
-
-    "levelpreview.verifed": {
-        "text": "Verifed",
-        "parent": "level-verified",
-        "layer": "EditLevelLayer"
-    },
-    "levelpreview.unverifed": {
-        "text": "Unverifed",
-        "parent": "level-verified",
-        "layer": "EditLevelLayer"
-    },
-
-    "levelcell.verifed": {
-        "text": "Verifed",
-        "node": "info-label",
-        "layer": "LevelCell"
-    },
-    "levelcell.unverifed": {
-        "text": "Unverifed",
-        "node": "info-label",
-        "layer": "LevelCell"
-    },
-
-
-    "itempopup.buyitem": {
-        "text": "Buy Item",
-        "node": "title",
-        "parent": "main-layer",
-        "layer": "PurchaseItemPopup"
-    },
-    "downloadsoundtrack.button": {
-        "text": "Download the soundtrack",
-        "node": "download-soundtrack-label",
-        "parent": "download-soundtrack-button",
-        "layer": "LevelSelectLayer"
+    "FLAlertLayer": {
+        "settings.account.alert.cm": {
+            "text": "Collect more",
+            "maxWidth": 200
+        },
+        "settings.account.alert.cm1": {
+            "text": "You need to collect atleast 10 stars to "
+        },
+        "settings.account.alert.cm2": {
+            "text": "enable saving."
+        },
+        "settings.account.alert.ld": {
+            "text": "Load Data",
+            "maxWidth": 200
+        },
+        "settings.account.alert.ld1": {
+            "text": "Do you want to download your account "
+        },
+        "settings.account.alert.ld2": {
+            "text": "data from the cloud? "
+        },
+        "settings.account.alert.ld3": {
+            "text": "This will merge current data with the "
+        },
+        "settings.account.alert.ld4": {
+            "text": "saved data."
+        },
+        "settings.alert.close": {
+            "text": "Cancel",
+            "maxWidth": 85
+        },
+        "settings.account.alert.ld5": {
+            "text": "Load",
+            "maxWidth": 85
+        },
+        "settings.account.accounthelp.alert.mtitle": {
+            "text": "Manage",
+            "maxWidth": 200
+        },
+        "settings.account.accounthelp.alert.mdesc": {
+            "text": "Open the account management page?"
+        },
+        "settings.account.accounthelp.alert.yes": {
+            "text": "Yes",
+            "maxWidth": 85
+        },
+        "settings.account.accounthelp.alert.unt": {
+            "text": "Unlink Account",
+            "maxWidth": 200
+        },
+        "settings.account.accounthelp.alert.unbtn": {
+            "text": "Unlink",
+            "maxWidth": 85
+        }
     },
     "mainlevels.comingsoon": {
-        "text": "Coming Soon!",
-        "layer": "LevelSelectLayer"
+        "text": "Coming Soon!"
     },
-
-
-    "savedlevels.title": {
-        "text": "Saved Levels",
-        "node": "title",
-        "parent": "GJListLayer",
-        "layer": "LevelBrowserLayer"
-    }
+    "settings.htp.button": {
+        "text": "How To Play",
+        "maxWidth": 95
+    },
+    "open": {
+        "text": "Open",
+        "maxWidth": 80
+    },
+    "support": {
+        "text": "Support",
+        "maxWidth": 85
+    },
+    "ldm": {
+        "text": "Low Detail Mode"
+    },
+    "privacy": {
+        "text": "Privacy",
+        "maxWidth": 90
+    },
+    "links": {
+        "text": "Links",
+        "maxWidth": 90
+    },
+    "contact": {
+        "text": "Contact",
+        "maxWidth": 90
+    },
+    "sfx": {
+        "text": "SFX",
+        "maxWidth": 80
+    },
+    "tos": {
+        "text": "ToS",
+        "maxWidth": 80
+    },
+    "req": {
+        "text": "Req",
+        "maxWidth": 80
+    },
+    "smag": {
+        "text": "Success! Moderator access granted."
+    },
+    "pccc": {
+        "text": "Parental Control",
+        "maxWidth": 150
+    },
+    "htp.t1": {
+        "text": "Tap the screen to jump. "
+    },
+    "htp.t2": {
+        "text": "Hold down to keep jumping."
+    },
+    "htp.t3": {
+        "text": "Hold to fly up. "
+    },
+    "htp.t4": {
+        "text": "Release to fly down."
+    },
+    "htp.t5": {
+        "text": "You can enter practice mode from "
+    },
+    "htp.t6": {
+        "text": "the pause menu. "
+    },
+    "htp.t7": {
+        "text": "Practice mode lets you place "
+    },
+    "htp.t8": {
+        "text": "You can place checkpoints manually, or "
+    },
+    "htp.t9": {
+        "text": "use the auto-checkpoint feature. "
+    },
+    "htp.t10": {
+        "text": "Tap the delete button to remove your "
+    },
+    "htp.t11": {
+        "text": "last checkpoint."
+    },
+    "htp.t13": {
+        "text": "Jump Orbs activate when you are on "
+    },
+    "htp.t14": {
+        "text": "top of them. "
+    },
+    "htp.t15": {
+        "text": "Tap while touching an orb to "
+    },
+    "htp.t16": {
+        "text": "interact with it and use its effect."
+    },
+    "htp.t17": {
+        "text": "checkpoints."
+    },
+    "next": {
+        "text": "Next",
+        "maxWidth": 80
+    },
+    "exit": {
+        "text": "Exit",
+        "maxWidth": 80
+    },
+    "sww": {
+        "text": "Something went wrong..."
+    },
+    "stats": {
+        "text": "Stats"
+    },
+    "tj": {
+        "text": "Total Jumps:"
+    },
+    "ta": {
+        "text": "Total Attempts:"
+    },
+    "cs": {
+        "text": "Collected Stars:"
+    },
+    "cm": {
+        "text": "Collected Moons:"
+    },
+    "cd": {
+        "text": "Collected Diamonds:"
+    },
+    "toc": {
+        "text": "Total orbs collected:"
+    },
+    "cl": {
+        "text": "Completed Levels:"
+    },
+    "col": {
+        "text": "Completed Online Levels:"
+    },
+    "cil": {
+        "text": "Completed Insane Levels:"
+    },
+    "cdl": {
+        "text": "Completed Demon Levels:"
+    },
+    "cdl1": {
+        "text": "Completed Daily Levels:"
+    },
+    "csc": {
+        "text": "Collected Secret Coins:"
+    },
+    "cuc": {
+        "text": "Collected User Coins:"
+    },
+    "cmp": {
+        "text": "Completed Map Packs:"
+    },
+    "cg": {
+        "text": "Completed Gauntlets:"
+    },
+    "ldl": {
+        "text": "Liked/Disliked Levels:"
+    },
+    "rl": {
+        "text": "Rated Levels:"
+    },
+    "clr": {
+        "text": "Collected List Rewards:"
+    },
+    "pd": {
+        "text": "Players destroyed:"
+    },
+    "achievements": {
+        "text": "Achievements"
+    },
+    "syncerror": {
+        "text": "Sync failed. Please try again later."
+    },
+    "login": {
+        "text": "Login"
+    },
+    "usermame": {
+        "text": "Username:"
+    },
+    "usermame1": {
+        "text": "Username"
+    },
+    "password": {
+        "text": "Password:"
+    },
+    "password1": {
+        "text": "Password"
+    },
+    "tsherror": {
+        "text": "Too short. Minimum 3 characters"
+    },
+    "tsherror1": {
+        "text": "Too short. Minimum 6 characters"
+    },
+    "back": {
+        "text": "Back",
+        "maxWidth": 80
+    },
+    "apply": {
+        "text": "Apply",
+        "maxWidth": 85
+    },
+    "videooptions": {
+        "text": "Video Options",
+        "maxWidth": 150
+    },
+    "advanced": {
+        "text": "Advanced",
+        "maxWidth": 90
+    },
+    "fullscreen": {
+        "text": "Fullscreen",
+        "maxWidth": 110
+    },
+    "borderless": {
+        "text": "Borderless",
+        "maxWidth": 110
+    },
+    "fix": {
+        "text": "Fix",
+        "maxWidth": 75
+    },
+    "wr": {
+        "text": "Windowed Resolution",
+        "maxWidth": 140
+    },
+    "tq": {
+        "text": "Texture Quality",
+        "maxWidth": 120
+    },
+    "newgrounds": {
+        "text": "Visit Newgrounds to find awesome "
+    },
+    "newgrounds1": {
+        "text": "music?"
+    },
+    "news": {
+        "text": "News"
+    },
+    "ls": {
+        "text": "Level Stats"
+    },
+    "frg": {
+        "text": "Follow Robtop Games!"
+    },
+    "er": {
+        "text": "Earn Rewards!"
+    },
+    "attempt": {
+        "text": "Attempt ",
+        "contains": true
+    },
+    "cf": {
+        "text": "Clear Filters",
+        "maxWidth": 110
+    },
+    "cfq": {
+        "text": "Do you want to reset all search filters?"
+    },
+    "li": {
+        "text": "Level Info"
+    },
+    "ss": {
+        "text": "Advisor: Suggest Stars"
+    },
+    "css": {
+        "text": "Clone Level"
+    },
+    "NO": {
+        "text": "NO",
+        "maxWidth": 75
+    },
+    "YES": {
+        "text": "YES",
+        "maxWidth": 75
+    },
+    "cssd": {
+        "text": "Create a copy of this level?"
+    },
+    "vote": {
+        "text": "Vote",
+        "maxWidth": 80
+    },
+    "update": {
+        "text": "Update",
+        "maxWidth": 80
+    },
+    "updated": {
+        "text": "Level is up to date."
+    },
+    "levels": {
+        "text": "Levels"
+    },
+    "levels.info": {
+        "text": "A level rewards Stars if it is rated by RobTop. For\nunrated levels, the difficulty face is set by\ncommunity votes on each level's page. This is also\nhow Demon difficulties are decided.\nUsernames are gold for registered users and green for\nunregistered users. A song is blue if it is official\nand pink if it is custom."
+    },
+    "mappacks": {
+        "text": "Map Packs"
+    },
+    "mappacks.info": {
+        "text": "Map Packs are collections of 3 rated levels of\nsimilar difficulty set by RobTop. Once completed,\nthey reward Stars and Secret Coins."
+    },
+    "view": {
+        "text": "View",
+        "maxWidth": 75
+    },
+    "tta": {
+        "text": "Total Attempts:",
+        "contains": true,
+        "maxWidth": 75
+    },
+    "ttj": {
+        "text": "Total Jumps:",
+        "contains": true,
+        "maxWidth": 75
+    },
+    "nm": {
+        "text": "Normal:",
+        "contains": true,
+        "maxWidth": 75
+    },
+    "pm": {
+        "text": "Practice:",
+        "contains": true,
+        "maxWidth": 75
+    },
+    "dailyin": {
+        "text": "New Daily Level in",
+        "contains": true
+    },
+    "weeklyin": {
+        "text": "New Weekly Demon in",
+        "contains": true
+    },
+    "bonus": {
+        "text": "Bonus:",
+        "contains": true
+    },
+    "top100": {
+        "text": "Top 100"
+    },
+    "top100.leaderboard.info": {
+        "text": "The Top 100 leaderboard shows the players with the\nmost Stars in the game. Players must be manually\nwhitelisted by a Leaderboard Moderator to appear\nhere, ensuring legitimate rankings."
+    },
+    "friends": {
+        "text": "Friends"
+    },
+    "friends.leaderboard.info": {
+        "text": "The Friends leaderboard shows your friends in order\nof Stars."
+    },
+    "global": {
+        "text": "Global"
+    },
+    "global.leaderboard.info": {
+        "text": "The Global leaderboard shows players in order of\nStars.\nPlayers banned by Leaderboard Moderators are\nexcluded."
+    },
+    "creators": {
+        "text": "Creators"
+    },
+    "creators.leaderboard.info": {
+        "text": "The Creators leaderboard is sorted by amount of\nCreator Points. Creating a rated level rewards 1,\nFeatured rewards 2, Epic rewards 3, Legendary rewards\n4, and Mythic rewards 5."
+    },
+    "info": {
+        "text": "Info"
+    },
+    "toof": {
+        "text": "%d to %d of %d"
+    },
+    "settings.account.save": {
+        "text": "Save",
+        "maxWidth": 95
+    },
+    "quests": {
+        "text": "Quests"
+    },
+    "quests.info": {
+        "text": "Quests are small daily challenges that give rewards. The type\nof quest is decided randomly. You can have maximum 3 active\nand 3 queued at a time. Queued quests are indicated by dots to\nthe right of a quest."
+    },
+    "quests.time": {
+        "text": "New quests in",
+        "contains": true
+    },
+    "quest.orbs.info": {
+        "text": "Collect %d Mana Orbs."
+    },
+    "quests.coins.info": {
+        "text": "Collect %d Silver Coins."
+    },
+    "quests.stars.info": {
+        "text": "Collect %d Stars."
+    },
+    "safe": {
+        "text": "The Safe"
+    },
+    "safe.info": {
+        "text": "Every past Daily, Weekly, and Event level.\nSafe: Unlock a past level with Demon Keys and play\nit as it originally appeared. Dailies give Stars only,\nwith no diamonds or orbs. Weekly and Event levels\nstill give their chest rewards.\nCheck: Show only levels you have not beaten.\nClock: Play levels as normal online levels."
+    },
+    "gauntlets": {
+        "text": "Gauntlets"
+    },
+    "gauntlets.info": {
+        "text": "Gauntlets are themed collections of 5 rated levels\nthat give a special reward once beaten. They are made\nby RobTop based on which levels fit the theme or\nthrough official creator contests. Follow RobTop on\nsocial media to be notified about future contests!"
+    },
+    "featured": {
+        "text": "Featured"
+    },
+    "featured.info": {
+        "text": "Levels on this list have been rated and featured by\nRobTop. The extra visual around the difficulty face\nindicates how much he likes a specific level. In\norder of increasing quality:\nFeatured, Epic, Legendary, and Mythic."
+    },
+    "lists": {
+        "text": "Top Lists"
+    },
+    "lists.info": {
+        "text": "These lists have been rated by RobTop. The rewards\nfor each one are also decided by him and are\nvariable from list to list. Note that rated lists can\nonly be Featured and do not reward Creator Points."
+    },
+    "soundtrack": {
+        "text": "Soundtrack"
+    },
+    "time": {
+        "text": "Time"
+    },
+    "level_info_dates_moons": "Uploaded: %s\nMoons Requested: %d",
+    "level_info_dates_stars": "Uploaded: %s\nStars Requested: %d",
+    "updatedl": {
+        "text": "Updated: %s",
+        "contains": true
+    },
+    "error": "Error",
+    "level.download.error": "Level download failed, please try\nagain later.",
+    "level.delete.title": "Delete Level",
+    "level.delete.desc": "Are you sure you want to delete this\nlevel?",
+    "level.version.name": {
+        "text": "Version:",
+        "contains": true
+    },
+    "level.id.name": {
+        "text": "ID:",
+        "contains": true
+    },
+    "level.leaderboard.title": {
+        "text": " Leaderboard",
+        "contains": true
+    },
+    "level.info.page2": {
+        "text": "Game Version: %d\nObjects: %d",
+        "contains": true
+    },
+    "level.info.best": {
+        "text": "Clicks (best att.): %d\nTime (best att.): %d",
+        "contains": true
+    },
+    "level.info.page2.ext": {
+        "text": "Progress:",
+        "contains": true
+    },
+    "level.remove.server.title": "Remove Server Level",
+    "level.remove.server.info": "Delete %s from the server?\n(It will no longer be available online)",
+    "level.remove.server.reason.placeholder": "Reason (optional)",
+    "level.remove.server.item_sec.title": "Categories (optional):",
+    "level.remove.server.delete.name": "Delete",
+    "level.get.button": "Get It",
+    "level.options.title": "Level Options",
+    "level.options.info": "Adjust visual and gameplay settings for this level. These\nchanges only affect how you experience the level and do not\nimpact other players.",
+    "level.options.cbs": "Enable CBS",
+    "level.options.d-s": "Disable Shake",
+    "level.options.ncbs": "Disable CBS",
+    "lists.title": "Online Lists",
+    "lists.info.title": "List Info",
+    "l.ndescription": "(No description provided)",
+    "list.clone.title": "Clone List",
+    "list.clone.info": "Create a copy of this list?",
+    "list.remove.server.title": "Remove Server List",
+    "list.remove.server.info": "Do you want to delete this list from the\nserver? (Your list will no longer be available online)",
+    "list": "Lists",
+    "lists.info.desc": "A list may have rewards if it is rated by RobTop. The\ndifficulty face is manually set by the creator of the\nlist.\nUsernames are gold for registered users and green for\nunregistered users. A song is blue if it is official\nand pink if it is custom.",
+    "popup.report.word": "Report",
+    "popup.report.select.name": "Select one or more reasons:",
+    "popup.report.inapproptiate": "Inappropriate Content",
+    "popup.report.harrasment": "Harassment / Hate",
+    "popup.report.spam": "Spam / Trolling",
+    "popup.report.scam": "Scam / Phishing",
+    "popup.report.stolen": "Stolen / Reupload",
+    "popup.report.threads": "Threats / Danger",
+    "comment.add.title": "Add Comment",
+    "comment.add.placeholder": "Insert comment",
+    "comment.rules.title": "Comment Rules",
+    "comment.rules.info": "1. Do not spam.\n2. Do not harass other players.\n3. Do not post inappropriate or controversial content.\n4. Do not try to bypass these rules.\nThese rules and their enforcement are entirely at Moderators' discretion.",
+    "button.submit.name": "Submit",
+    "button.cancel.name": "Cancel",
+    "find.level.title": "Find Level",
+    "search": "Search",
+    "go.to.folder": "Go To Folder",
+    "folder.set.title": "Set Folder Name",
+    "browse.title.mylevels": {
+        "text": "My Levels",
+        "contains": true
+    },
+    "browse.title.mylists": {
+        "text": "My Lists",
+        "contains": true
+    },
+    "lists.create.info": "Tap New to create a list!",
+    "gtp": "Go to Page"
 }

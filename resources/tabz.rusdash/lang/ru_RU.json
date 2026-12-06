@@ -1,115 +1,240 @@
 {
-    "search.quick-placeholder": {
-        "text": "Введите уровень, пользователя или айди",
-        "scale": -0.175
-    },
-    "searchlist.quick-placeholder": {
-        "text": "Введите лист или айди",
-        "scale": -0.175
-    },
-    
-    "search.quick-search-label": {
-        "text": "Быстрый Поиск"
-    },
-
-
-    "search.quick-search-downloads": {
-        "text": "Скачивания",
-        "scale": -0.05
-    },
-    "search.quick-search-likes": {
-        "text": "Лайки"
-    },
-    "search.quick-search-hyped": {
-        "text": "Хайповые",
-        "scale": -0.1,
-        "x": -5
-    },
-    "search.quick-search-trending": {
-        "text": "Тренды"
-    },
-    "search.quick-search-recent": {
-        "text": "Недавние",
-        "scale": -0.05,
-        "x": -3.5
-    },
-    "search.quick-search-magic": {
-        "text": "Магические",
-        "scale": -0.17,
-        "x": -6
-    },
-    "search.quick-search-awarded": {
-        "text": "Награждённые",
-        "scale": -0.2
-    },
-    "search.quick-search-followed": {
-        "text": "Подписки",
-        "scale": -0.01
-    },
-    "search.quick-search-friends": {
-        "text": "Друзья"
-    },
-
-
-    "search.filters-label": {
-        "text": "Фильтры"
-    },
-
-
-    "browse.title.online": {
-        "text": "Онлайн Уровни"
-    },
-    "browse.title.mylevels": {
-        "text": "Мои Уровни"
-    },
-    "browse.title.myonlinelevels": {
-        "text": "Мои Онлайн Уровни"
-    },
-    "browse.title.mappacks": {
-        "text": "Мап Паки"
-    },
-
-
-
-    "comments.load-comments": {
-        "text": "Загрузить Комменты",
-        "scale": -0.15
-    },
-
-
-    "levelpage.normal-mode-label": {
-        "text": "Обычный Режим"
-    },
-    "levelpage.practice-mode-label": {
-        "text": "Режим Тренировки"
-    },
-
-    "levelpreview.verifed": {
-        "text": "Проверенный"
-    },
-    "levelpreview.unverifed": {
-        "text": "Непроверенный"
-    },
-
-    "levelcell.verifed": {
-        "text": "Проверенный"
-    },
-    "levelcell.unverifed": {
-        "text": "Непроверенный"
-    },
-
-
-    "itempopup.buyitem": {
-        "text": "Купить Товар"
-    },
-    "downloadsoundtrack.button": {
-        "text": "Скачать саундтрек"
-    },
-    "mainlevels.comingsoon": {
-        "text": "Скоро Будет!"
-    },
-
-    "savedlevels.title": {
-        "text": "Сохранённые Уровни"
-    }
+    "search.quick-placeholder": "Введите уровень, пользователя или ID",
+    "searchlist.quick-placeholder": "Введите лист или ID",
+    "search.quick-search-label": "Быстрый поиск",
+    "search.quick-search-downloads": "Скачивания",
+    "search.quick-search-likes": "Лайки",
+    "search.quick-search-hyped": "Хайповые",
+    "search.quick-search-trending": "Тренды",
+    "search.quick-search-recent": "Недавние",
+    "search.quick-search-magic": "Магические",
+    "search.quick-search-awarded": "Награждённые",
+    "search.quick-search-followed": "Подписки",
+    "search.quick-search-friends": "Друзья",
+    "search.filters-label": "Фильтры",
+    "browse.title.online": "Онлайн-уровни",
+    "browse.title.mylevels": "Мои уровни",
+    "browse.title.myonlinelevels": "Мои онлайн-уровни",
+    "browse.title.mappacks": "Мап-паки",
+    "comments.load-comments": "Загрузить комменты",
+    "levelpage.normal-mode-label": "Обычный режим",
+    "levelpage.practice-mode-label": "Режим тренировки",
+    "levelpreview.verifed": "Проверенный",
+    "levelpreview.unverifed": "Непроверенный",
+    "levelcell.verifed": "Проверенный",
+    "levelcell.unverifed": "Непроверенный",
+    "itempopup.buyitem": "Купить товар",
+    "downloadsoundtrack.button": "Скачать саундтрек",
+    "mainlevels.comingsoon": "Скоро будет!",
+    "savedlevels.title": "Сохранённые уровни",
+    "settings.title": "Настройки",
+    "settings.music.title": "Музыка",
+    "settings.sfx.title": "Звуки",
+    "settings.menumusic.label": "Фоновая\nМузыка",
+    "settings.account.button": "Аккаунт",
+    "settings.htp.button": "Как играть",
+    "settings.options.button": "Параметры",
+    "settings.graphics.button": "Графика",
+    "settings.rate.button": "Оценить",
+    "settings.parent.button": "Родитель",
+    "settings.help.button": "Поддержка",
+    "settings.account.title": "Аккаунт",
+    "settings.account.save": "Сохранить",
+    "settings.account.load": "Восстановить",
+    "settings.account.more": "Ещё",
+    "settings.account.alert.cm": "Нужно больше звёзд",
+    "settings.account.alert.cm1": "Получи 10 и более звёзд, чтобы ",
+    "settings.account.alert.cm2": "сохранять аккаунт.",
+    "settings.account.alert.ld": "Восстановить данные",
+    "settings.account.alert.ld1": "Вы действительно хотите <cy>загрузить</c> ",
+    "settings.account.alert.ld2": "данные вашего аккаунта? ",
+    "settings.account.alert.ld3": "<cr>Это заменит ваши локальные данные</c> ",
+    "settings.account.alert.ld4": "<cr>на последние сохранённые.</c>",
+    "settings.alert.close": "Закрыть",
+    "settings.account.alert.ld5": "Загрузить",
+    "settings.account.accounthelp.title": "ПУ аккаунтом",
+    "settings.account.accounthelp.rl": "Перезайти",
+    "settings.account.accounthelp.ma": "Дэшборд",
+    "settings.account.accounthelp.ua": "Выйти",
+    "settings.account.accounthelp.alert.mtitle": "Дэшборд",
+    "settings.account.accounthelp.alert.mdesc": "Открыть дэшборд приватки?",
+    "settings.account.accounthelp.alert.yes": "Да",
+    "settings.account.accounthelp.alert.unt": "Выход",
+    "settings.account.accounthelp.alert.unbtn": "Выйти",
+    "open": "Открыть",
+    "support": "Поддержка",
+    "ldm": "Оптимизация",
+    "privacy": "Конфиденциальность",
+    "links": "Ссылки",
+    "contact": "Контакт",
+    "sfx": "Звуки",
+    "tos": "Правила",
+    "req": "Запрос",
+    "smag": "Доступ модератора одобрен!",
+    "pccc": "Родительский контроль",
+    "htp.t1": "Нажми на экран, чтобы прыгнуть",
+    "htp.t2": "Зажми, чтобы прыгать постоянно.",
+    "htp.t3": "Зажми, чтобы лететь.",
+    "htp.t4": "Отпусти, чтобы перестать.",
+    "htp.t5": "Ты можешь включить практику",
+    "htp.t6": "из меню паузы.",
+    "htp.t7": "Практика позволяет ставить чекпоинты.",
+    "htp.t8": "Ты можешь ставить их вручную или",
+    "htp.t9": "использовать авто-чекпоинты.",
+    "htp.t10": "Нажми на кнопку удаления, чтобы удалить",
+    "htp.t11": "последний чекпоинт.",
+    "htp.t13": "Орбы активируются, когда ты",
+    "htp.t14": "находишься на них.",
+    "htp.t15": "Нажми, пока касаешься орба, чтобы",
+    "htp.t16": "использовать его эффект.",
+    "htp.t17": " ",
+    "next": "Дальше",
+    "sww": "Что-то пошло не так...",
+    "exit": "Выйти",
+    "stats": "Статы",
+    "tj": "Всего прыжков:",
+    "ta": "Всего попыток:",
+    "cs": "Получено звёзд:",
+    "cm": "Получено лун:",
+    "cd": "Получено алмазов:",
+    "toc": "Всего собрано орбов:",
+    "cl": "Пройденные уровни:",
+    "col": "Пройдено онлайн-уровней:",
+    "cil": "Пройдено инсейн-уровней:",
+    "cdl": "Пройдено демонов:",
+    "cdl1": "Пройдено дэйли-уровней:",
+    "csc": "Получено золотых монет:",
+    "cuc": "Получено серебряных монет:",
+    "cmp": "Пройдено мап-паков:",
+    "cg": "Пройдено гаунтлетов:",
+    "ldl": "Среагировано на уровни:",
+    "rl": "Рейтнутые уровни:",
+    "clr": "Получено наград за листы:",
+    "pd": "Смертей:",
+    "achievements": "Достижения",
+    "syncerror": "Ошибка. Попробуйте снова позже.",
+    "login": "Войти",
+    "usermame": "Ник:",
+    "usermame1": "Ник",
+    "password": "Пароль:",
+    "password1": "Пароль",
+    "tsherror": "Минимум 3 символа!",
+    "tsherror1": "Минимум 6 символов!",
+    "back": "Назад",
+    "apply": "Применить",
+    "videooptions": "Графика",
+    "advanced": "Больше",
+    "fullscreen": "На весь экран",
+    "borderless": "Без рамок",
+    "fix": "Фикс",
+    "wr": "Размер окна",
+    "tq": "Качество",
+    "newgrounds": "Открыть Newgrounds, чтобы найти ",
+    "newgrounds1": "музыку?",
+    "news": "Новости",
+    "ls": "Статы уровня",
+    "frg": "Подпишись на РобТопа!",
+    "er": "Получи награды!",
+    "attempt": "Попытка ",
+    "cf": "Очистить фильтры",
+    "cfq": "Хотите сбросить все поисковые фильтры?",
+    "li": "Инфа уровня",
+    "ss": "Адвисор: Предложить рейт",
+    "css": "Клонировать уровень",
+    "NO": "НЕТ",
+    "YES": "ДА",
+    "cssd": "Скопировать этот уровень?",
+    "vote": "Голос",
+    "update": "Обновить",
+    "updated": "Уровень обновлён.",
+    "levels": "Уровни",
+    "levels.info": "Уровень даёт <cy>звёзды</c>, если он рейтнут. Для\nнерейтнутых уровней сложность ставит\nкомьюнити голосами на странице уровня. Точно\nтак же устанавливаются и <cr>демон-сложности</c>.\nНики <cs>золотого</c> цвета у зарегистрированных и <cg>зелёные</c>\nу анонимных игроков. Название песни <cb>синее</c>, если\nона официальная, и <cp>фиолетовое</c>, если кастомная.",
+    "mappacks": "Мап-паки",
+    "mappacks.info": "<cg>Мап-паки</c> - это коллекции уровней\nодинаковой сложности. Когда проходите,\nони выдают <cy>звёзды</c> и <cs>золотые монеты</c>.",
+    "view": "Смотреть",
+    "tta": "<cg>Всего попыток</c>:",
+    "ttj": "<cl>Всего прыжков</c>:",
+    "nm": "<ca>Обычный</c>:",
+    "pm": "<co>Практика</c>:",
+    "dailyin": "Новый Дэйли через",
+    "weeklyin": "Новый Викли через",
+    "bonus": "Бонус:",
+    "toof": "%d до %d из %d",
+    "top100": "Топ 100",
+    "top100.leaderboard.info": "<cg>Топ 100</c> лидерборды показывают игроков с\nнаибольшими <cy>Звёздами</c>. Должны быть <cb>одобрены</c>\n<cl>Лидерборд Модераторами</c>, чтобы отобразиться\nздесь, доказав легитивность своих прогрессов.",
+    "info": "Инфо",
+    "friends": "Друзья",
+    "friends.leaderboard.info": "Лидерборд <cg>Друзья</c> показывает твоих друзей,\nсортируя их по <cy>Звёздам</c>.",
+    "global": "Глобальный",
+    "global.leaderboard.info": "Глобальные лидерборды показывают игроков,\nсортируя их по <cy>Звёздам</c>.\nИгроки, забаненные <cl>Лидерборд Модераторами</c>\nисключены.",
+    "creators": "Креаторы",
+    "creators.leaderboard.info": "Лидерборд <cg>Креаторов</c> сортирует по\nОчкам Креатора. Создание рейт уровня даёт 1,\n<cy>Фичера</c> даёт 2, <co>Эпика</c> даёт 3, <cp>Легендарного</c> даёт\n4 и <cl>Мифика</c> даёт 5.",
+    "quests": "Квесты",
+    "quests.info": "<cg>Квесты</c> - это ежедневные задания с наградами.\nТип квеста случайный. У тебя может быть максимум 3\nактивных и отложенных задания. Отложенные помечены\n<cb>точками</c>, справа от активного.",
+    "quests.time": "Новые квесты через",
+    "quest.orbs.info": "Получи %d Орбов.",
+    "quests.coins.info": "Получи %d Серебряных монет.",
+    "quests.stars.info": "Получи %d Звёзд.",
+    "safe": "Сейф",
+    "safe.info": "Каждый прошлый <cl>Дэйли</c>, <cg>Викли</c>, и <cp>Эвент</c> уровень.\n<cy>Сейф</c>: Открыть прошлый ЛВЛ <cl>демон ключами</c> и пройти\nбудто он только появился. Дэйли дают только <cy>Звёзды</c>,\nбез алмазов и орбов. <cg>Викли</c> и <cp>Эвент</c> уровни\nпродолжают давать <cg>сундуки</c>.\n<cy>Галочка</c>: Показать непройденные уровни.\n<cy>Часы</c>: Пройти как обычные онлайн уровни.",
+    "gauntlets": "Гаунтлеты",
+    "gauntlets.info": "<cg>Гаунтлеты</c> - тематические 5 рейтнутых уровней,\nкоторые дают особые <cy>награды</c> за прохождение.\nСозданы RobTop, основываясь на общей теме или\nпо официальным <cl>креатор конкурсам</c>. Подпишитесь на\nсоциалки, чтобы узнавать про конкурсы.",
+    "featured": "Фичур",
+    "featured.info": "Уровни этой вкладки оценены владельцем.\nОбводки вокруг сложностей показывают,\nкак ему понравился конкретный ЛВЛ. В\nпорядке возрастания качества:\n<cy>Фичур</c>, <co>Эпик</c>, <ca>Лега</c>, и <cl>Мифик</c>.",
+    "lists": "Листы",
+    "lists.info": "Эти <co>листы</c> рейтнуты владельцем. Награды\nза каждый тоже определяются им и\nварьируются. Листы максимально\nмогут быть рейтнуты <cy>Фичером</c> и не выдают КП автору.",
+    "soundtrack": "Сонги",
+    "level_info_dates_moons": "Загружено: <cy>%s</c>\nЛун Запрошено: <cy>%d</c>",
+    "level_info_dates_stars": "Загружено: <cy>%s</c>\nЗвёзд Запрошено: <cy>%d</c>",
+    "updatedl": "Обновлено: <cy>%s</c>",
+    "error": "Ошибка",
+    "level.download.error": "Ошибка скачивания уровня,\nпопробуйте снова позже.",
+    "level.delete.title": "Удалить уровень",
+    "level.delete.desc": "Вы уверены, что хотите <cr>удалить</c> этот\nуровень?",
+    "level.version.name": "Версия:",
+    "level.id.name": "АЙДИ:",
+    "level.info.page2": "Версия игры: <cy>%d</c>\nОбьектов: <cy>%d</c>",
+    "level.info.best": "<cb>Клики</c> (лучшая попытка.): %d\n<cr>Время<c> (лучшая попытка.): %d",
+    "level.info.page2.ext": "<co>Прогресс</c>:",
+    "level.remove.server.title": "Удалить Уровень С Серверов",
+    "level.remove.server.info": "<cr>Удалить</c> <cy>%s</c> с серверов?\n<cy>(Он больше не будет доступен онлайн)</c>",
+    "level.remove.server.reason.placeholder": "Причина (Необязательно)",
+    "level.remove.server.item_sec.title": "Категории (необязательно):",
+    "level.remove.server.delete.name": "Удалить",
+    "level.options.title": "Параметры Уровня",
+    "level.options.info": "Управление настройками этого уровня. Эти\nнастройки <cl>влияют</c> только на <cg>ваше</c> восприятие и не\nсработают для <cy>других</c>.",
+    "level.options.cbs": "Включить CBS",
+    "level.options.d-s": "Отключить Тряску",
+    "level.options.ncbs": "Отключить CBS",
+    "level.get.button": "Скачать",
+    "lists.title": "Онлайн Листы",
+    "lists.info.title": "Инфа Листа",
+    "l.ndescription": "(Без описания)",
+    "list.clone.title": "Клонировать лист?",
+    "list.clone.info": "Создать локальную копию этого\nлиста?",
+    "list.remove.server.title": "Удалить Лист С Серверов",
+    "list.remove.server.info": "<cr>Удалить</c> этот лист с серверов?\n<cy>(Твой лист больше не будет доступен онлайн)</c>",
+    "list": "Листы",
+    "lists.info.desc": "<co>Лист</c> может давать награду, если рейтнут. Сложность\nлиста ставится его автором.\nНики <cs>золотого</c> цвета у регнутых и\n<cg>зелёные</c> у анонимов. Песня <cb>синего</c> цвета\nесли она официальная и <cp>розовая</c> если\nкастомная.",
+    "popup.report.word": "Пожаловаться",
+    "popup.report.select.name": "Выберите одну или несколько причин:",
+    "popup.report.inapproptiate": "Недопустимый Контент",
+    "popup.report.harrasment": "Домогательства / Ненависть",
+    "popup.report.spam": "Спам / Троллинг",
+    "popup.report.scam": "Скам / Фишинг",
+    "popup.report.stolen": "Украден / Перезалит",
+    "popup.report.threads": "Угрозы / Опасность",
+    "comment.add.title": "Комментировать",
+    "comment.add.placeholder": "Придумайте комментарий",
+    "comment.rules.title": "Правила",
+    "comment.rules.info": "1. <cr>Не</c> спамить.\n2. <cr>Не</c> травить других.\n3. <cr>Не</c> публиковать недопустимый контент.\n4. <cr>Не</c> пытаться обойти эти правила.\n<cy>Эти правила и их соблюдение остаётся</c>\n<cy>на усмотрение модераторов.</c>",
+    "button.submit.name": "Отправить",
+    "button.cancel.name": "Отменить",
+    "find.level.title": "Найти Уровень",
+    "search": "Поиск",
+    "go.to.folder": "Открыть Папку",
+    "folder.set.title": "Назвать Папку",
+    "browse.title.mylists": "Мои Листы",
+    "lists.create.info": "Нажми <cg>New</c> чтобы создать лист!",
+    "gtp": "Открыть Страницу"
 }
