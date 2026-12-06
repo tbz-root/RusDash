@@ -6,7 +6,9 @@ using namespace geode::prelude;
 #include <Geode/modify/CCNode.hpp>
 #include <Geode/modify/CCDirector.hpp>
 #include <Geode/modify/TextArea.hpp>
+#if !defined(GEODE_IS_IOS)
 #include <Geode/modify/MultilineBitmapFont.hpp>
+#endif
 #include <Geode/modify/CCTextInputNode.hpp>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/loader/GameEvent.hpp>
@@ -1271,6 +1273,7 @@ class $modify(LocTextArea, TextArea) {
     }
 };
 
+#if !defined(GEODE_IS_IOS)
 class $modify(LocMultilineBitmapFont, MultilineBitmapFont) {
     bool initWithFont(
         char const* font, std::string text, float scale, float width,
@@ -1300,6 +1303,7 @@ class $modify(LocMultilineBitmapFont, MultilineBitmapFont) {
         );
     }
 };
+#endif
 
 class $modify(CCLabelBMFont) {
     bool initWithString(char const* str, char const* fntFile, float width, CCTextAlignment alignment, CCPoint imageOffset) {
