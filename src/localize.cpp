@@ -6,7 +6,9 @@ using namespace geode::prelude;
 #include <Geode/modify/CCNode.hpp>
 #include <Geode/modify/CCDirector.hpp>
 #include <Geode/modify/TextArea.hpp>
+#if !defined(GEODE_IS_IOS)
 #include <Geode/modify/MultilineBitmapFont.hpp>
+#endif
 #include <Geode/modify/CCTextInputNode.hpp>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/loader/GameEvent.hpp>
@@ -1224,38 +1226,6 @@ static void locOnSceneChanged() {
 }
 
 // --- Hooks ---
-
-#if defined(GEODE_IS_IOS)
-class $modify(LocMultilineBitmapFontIOS, MultilineBitmapFont) {
-    static MultilineBitmapFont* createWithFont(
-        char const* font, std::string text, float scale, float width,
-        CCPoint anchor, int height, bool disableColor, bool p7, int p8, float p9
-    ) {
-        if (g_locEnabled && !g_locInHook) {
-            if (auto found = locFind(nullptr, text)) {
-                auto [cleanText, spans] = locParseColorTags(found->text);
-                g_locInHook = true;
-                auto mbf = MultilineBitmapFont::createWithFont(
-                    font, cleanText, scale, width, anchor, height, true, p7, p8, p9
-                );
-                g_locInHook = false;
-
-                if (mbf) {
-                    locApplyMultilineContainerColors(mbf, found->text);
-                    auto& st = g_locNodeStates[mbf];
-                    st.appliedText = cleanText;
-                    st.rawText = found->text;
-                    locMarkContainerChildren(mbf);
-                }
-                return mbf;
-            }
-        }
-        return MultilineBitmapFont::createWithFont(
-            font, text, scale, width, anchor, height, disableColor, p7, p8, p9
-        );
-    }
-};
-#endif
 
 class $modify(LocTextArea, TextArea) {
     static TextArea* create(
