@@ -6,9 +6,7 @@ using namespace geode::prelude;
 #include <Geode/modify/CCNode.hpp>
 #include <Geode/modify/CCDirector.hpp>
 #include <Geode/modify/TextArea.hpp>
-#if !defined(GEODE_IS_IOS)
 #include <Geode/modify/MultilineBitmapFont.hpp>
-#endif
 #include <Geode/modify/CCTextInputNode.hpp>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/loader/GameEvent.hpp>
@@ -1082,7 +1080,7 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
         return;
     }
 
-    if (auto mbf = typeinfo_cast<MultilineBitmapFont*>(node)) {
+        if (auto mbf = typeinfo_cast<MultilineBitmapFont*>(node)) {
         auto [cleanText, spans] = locParseColorTags(res.text);
         locForceWhiteNodes(mbf);
 
@@ -1098,10 +1096,28 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
             CCPoint anchor = mbf->getAnchorPoint();
 
             mbf->removeAllChildrenWithCleanup(true);
+        #if defined(GEODE_IS_IOS)
+            if (auto tempMbf = MultilineBitmapFont::createWithFont(
+                fnt.c_str(), cleanText, scale, width > 0.f ? width : 300.f,
+                anchor, 0, true
+            )) {
+                mbf->setContentSize(tempMbf->getContentSize());
+                if (auto tempChildren = tempMbf->getChildren()) {
+                    CCArray* copy = CCArray::createWithArray(tempChildren);
+                    for (auto child : CCArrayExt<CCNode*>(copy)) {
+                        child->retain();
+                        child->removeFromParentAndCleanup(false);
+                        mbf->addChild(child);
+                        child->release();
+                    }
+                }
+            }
+        #else
             mbf->initWithFont(
                 fnt.c_str(), cleanText, scale, width > 0.f ? width : 300.f,
                 anchor, 0, true, false, 0, 0.f
             );
+        #endif
             state.appliedText = cleanText;
         }
         state.rawText = res.text;
@@ -1208,6 +1224,38 @@ static void locOnSceneChanged() {
 }
 
 // --- Hooks ---
+
+#if defined(GEODE_IS_IOS)
+class $modify(LocMultilineBitmapFontIOS, MultilineBitmapFont) {
+    static MultilineBitmapFont* createWithFont(
+        char const* font, std::string text, float scale, float width,
+        CCPoint anchor, int height, bool disableColor
+    ) {
+        if (g_locEnabled && !g_locInHook) {
+            if (auto found = locFind(nullptr, text)) {
+                auto [cleanText, spans] = locParseColorTags(found->text);
+                g_locInHook = true;
+                auto mbf = MultilineBitmapFont::createWithFont(
+                    font, cleanText, scale, width, anchor, height, true
+                );
+                g_locInHook = false;
+
+                if (mbf) {
+                    locApplyMultilineContainerColors(mbf, found->text);
+                    auto& st = g_locNodeStates[mbf];
+                    st.appliedText = cleanText;
+                    st.rawText = found->text;
+                    locMarkContainerChildren(mbf);
+                }
+                return mbf;
+            }
+        }
+        return MultilineBitmapFont::createWithFont(
+            font, text, scale, width, anchor, height, disableColor
+        );
+    }
+};
+#endif
 
 class $modify(LocTextArea, TextArea) {
     static TextArea* create(
