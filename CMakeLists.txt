@@ -22,3 +22,12 @@ endif()
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(${PROJECT_NAME})
+if(NOT ANDROID AND NOT IOS)
+    CPMAddPackage(
+        NAME discord-presence
+        GIT_REPOSITORY https://git.eclipse.menu/EclipseMenu/discord-presence.git
+        GIT_TAG main
+    )
+    target_link_libraries(${PROJECT_NAME} discord-rpc)
+    target_include_directories(${PROJECT_NAME} PRIVATE "${discord-presence_SOURCE_DIR}/include")
+endif()

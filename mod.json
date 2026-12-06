@@ -83,6 +83,7 @@
 			"resources/sprites/*.png"
 		],
 		"files": [
+        	"resources/ru_RU/*",
 			"resources/levels.txt",
 			"resources/badges/*.png",
 			"resources/Active.mp3",

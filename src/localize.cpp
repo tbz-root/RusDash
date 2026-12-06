@@ -5,6 +5,9 @@ using namespace geode::prelude;
 #include <Geode/modify/CCLabelTTF.hpp>
 #include <Geode/modify/CCNode.hpp>
 #include <Geode/modify/CCDirector.hpp>
+#include <Geode/modify/TextArea.hpp>
+#include <Geode/modify/MultilineBitmapFont.hpp>
+#include <Geode/modify/CCTextInputNode.hpp>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/loader/GameEvent.hpp>
 #include <matjson.hpp>
@@ -13,32 +16,566 @@ using namespace geode::prelude;
 #include <string>
 #include <optional>
 #include <vector>
+#include <cctype>
+#include <cstdlib>
+#include <cstdio>
+
 #if !defined(_MSC_VER)
 #include <cxxabi.h>
-#include <cstdlib>
 #endif
+
 struct LocKeyEntry {
     std::string id;
     std::string originalText;
     std::optional<std::string> nodeId;
     std::optional<std::string> parentId;
     std::optional<std::string> layer;
+    std::optional<float> maxWidth;
+    float minScale = 0.25f;
+    bool contains = false;
+    bool caseSensitive = true;
+    bool hasPlaceholders = false;
 };
 
 struct LocTranslation {
     std::string text;
     float offsetX = 0.f;
     float offsetY = 0.f;
-    float scaleDelta = 0.f;
+    float scaleMult = 1.f;
     bool hasOffset = false;
     bool hasScale = false;
+    std::optional<float> maxWidth;
+    float minScale = 0.25f;
+};
+
+struct LocMatchResult {
+    std::string text;
+    float offsetX = 0.f;
+    float offsetY = 0.f;
+    float scaleMult = 1.f;
+    bool hasOffset = false;
+    bool hasScale = false;
+    std::optional<float> maxWidth;
+    float minScale = 0.25f;
+};
+
+struct LocNodeState {
+    std::string appliedText;
+    std::string rawText;
+    bool transformApplied = false;
+};
+
+struct LocColorSpan {
+    size_t start;
+    size_t end;
+    ccColor3B color;
 };
 
 static bool g_locEnabled = false;
+static bool g_locInHook = false;
 static std::vector<LocKeyEntry> g_locKeys;
 static std::unordered_map<std::string, LocTranslation> g_locTranslations;
-static std::unordered_map<std::string, std::string> g_locTextToKey;
-static std::unordered_set<void*> g_locProcessed;
+static std::unordered_map<std::string, std::vector<size_t>> g_locExactIndex;
+static std::unordered_map<void*, LocNodeState> g_locNodeStates;
+
+static std::string locToLowerAscii(std::string const& s) {
+    std::string out = s;
+    for (char& c : out) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return out;
+}
+
+static size_t locUtf8Length(std::string const& s) {
+    size_t count = 0;
+    for (unsigned char c : s) {
+        if ((c & 0xC0) != 0x80) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+static size_t locUtf8CharToByte(std::string const& s, size_t charIdx) {
+    size_t current = 0;
+    for (size_t i = 0; i < s.size(); ++i) {
+        unsigned char c = static_cast<unsigned char>(s[i]);
+        if ((c & 0xC0) != 0x80) {
+            if (current == charIdx) return i;
+            ++current;
+        }
+    }
+    return s.size();
+}
+
+static std::optional<ccColor3B> locParseTagColor(std::string const& tagContent) {
+    if (tagContent.size() < 2 || tagContent[0] != 'c') return std::nullopt;
+
+    if (tagContent.size() == 2) {
+        switch (tagContent[1]) {
+            case 'g': return ccColor3B{64, 227, 72};
+            case 'r': return ccColor3B{255, 90, 90};
+            case 'y': return ccColor3B{255, 255, 0};
+            case 'b': return ccColor3B{74, 82, 225};
+            case 'l': return ccColor3B{96, 171, 239};
+            case 'o': return ccColor3B{255, 165, 75};
+            case 'p': return ccColor3B{255, 0, 255};
+            case 'j': return ccColor3B{50, 200, 255};
+            case 'a': return ccColor3B{150, 50, 255};
+            case 'd': return ccColor3B{255, 150, 255};
+            case 's': return ccColor3B{255, 220, 65};
+            case 'w': return ccColor3B{255, 255, 255};
+            default: break;
+        }
+    }
+
+    std::string hex = tagContent.substr(1);
+    if (!hex.empty() && (hex[0] == '_' || hex[0] == '#' || hex[0] == '=')) {
+        hex = hex.substr(1);
+    }
+
+    if (hex.size() == 6) {
+        char* endPtr = nullptr;
+        unsigned long val = std::strtoul(hex.c_str(), &endPtr, 16);
+        if (endPtr && *endPtr == '\0') {
+            return ccColor3B{
+                static_cast<GLubyte>((val >> 16) & 0xFF),
+                static_cast<GLubyte>((val >> 8) & 0xFF),
+                static_cast<GLubyte>(val & 0xFF)
+            };
+        }
+    }
+
+    return std::nullopt;
+}
+
+static std::pair<std::string, std::vector<LocColorSpan>> locParseColorTags(std::string const& str) {
+    std::string clean;
+    clean.reserve(str.size());
+    std::vector<LocColorSpan> spans;
+
+    struct ActiveColor {
+        size_t startCharIdx;
+        ccColor3B color;
+    };
+    std::vector<ActiveColor> stack;
+    size_t currentCharIdx = 0;
+
+    for (size_t i = 0; i < str.size(); ++i) {
+        if (str[i] == '<') {
+            auto end = str.find('>', i);
+            if (end != std::string::npos) {
+                std::string inner = str.substr(i + 1, end - i - 1);
+
+                if (inner == "/c") {
+                    if (!stack.empty()) {
+                        auto top = stack.back();
+                        stack.pop_back();
+                        if (currentCharIdx > top.startCharIdx) {
+                            spans.push_back({top.startCharIdx, currentCharIdx, top.color});
+                        }
+                    }
+                    i = end;
+                    continue;
+                }
+
+                if (auto col = locParseTagColor(inner)) {
+                    stack.push_back({currentCharIdx, *col});
+                    i = end;
+                    continue;
+                }
+            }
+        }
+
+        unsigned char c = static_cast<unsigned char>(str[i]);
+        if (c == '\r') {
+            continue;
+        }
+        if (c == '\n') {
+            clean += '\n';
+            continue;
+        }
+        if ((c & 0xC0) != 0x80) {
+            ++currentCharIdx;
+        }
+        clean += str[i];
+    }
+
+    while (!stack.empty()) {
+        auto top = stack.back();
+        stack.pop_back();
+        if (currentCharIdx > top.startCharIdx) {
+            spans.push_back({top.startCharIdx, currentCharIdx, top.color});
+        }
+    }
+
+    return {clean, spans};
+}
+
+static std::string locStripTags(std::string const& str) {
+    return locParseColorTags(str).first;
+}
+
+static void locForceWhiteNodes(CCNode* node) {
+    if (!node) return;
+    if (auto rgba = typeinfo_cast<CCRGBAProtocol*>(node)) {
+        rgba->setColor(ccColor3B{255, 255, 255});
+    }
+    if (auto children = node->getChildren()) {
+        for (auto child : CCArrayExt<CCNode*>(children)) {
+            locForceWhiteNodes(child);
+        }
+    }
+}
+
+static void locApplyBMFontColors(CCLabelBMFont* bm, std::vector<LocColorSpan> const& spans, size_t baseOffset = 0) {
+    if (!bm) return;
+
+    bm->setColor(ccColor3B{255, 255, 255});
+
+    auto children = bm->getChildren();
+    if (!children) return;
+
+    size_t localIdx = 0;
+    for (auto child : CCArrayExt<CCNode*>(children)) {
+        if (auto sprite = typeinfo_cast<CCSprite*>(child)) {
+            size_t globalIdx = baseOffset + localIdx;
+            ccColor3B targetColor = ccColor3B{255, 255, 255};
+            for (auto const& span : spans) {
+                if (globalIdx >= span.start && globalIdx < span.end) {
+                    targetColor = span.color;
+                }
+            }
+            sprite->setColor(targetColor);
+            ++localIdx;
+        }
+    }
+}
+
+static void locApplyMultilineContainerColors(CCNode* container, std::string const& rawText) {
+    if (!container) return;
+
+    // 1. Полная зачистка всех старых цветов перед раскраской
+    locForceWhiteNodes(container);
+
+    auto [cleanText, spans] = locParseColorTags(rawText);
+    if (spans.empty()) return;
+
+    auto lines = container->getChildren();
+    if (!lines) return;
+
+    std::string cleanNoNewlines;
+    cleanNoNewlines.reserve(cleanText.size());
+    for (char ch : cleanText) {
+        if (ch != '\n' && ch != '\r') {
+            cleanNoNewlines += ch;
+        }
+    }
+
+    size_t searchCharPos = 0;
+    for (auto lineNode : CCArrayExt<CCNode*>(lines)) {
+        auto bm = typeinfo_cast<CCLabelBMFont*>(lineNode);
+        if (!bm) continue;
+
+        char const* rawLineStr = bm->getString();
+        std::string lineStr = rawLineStr ? rawLineStr : "";
+        if (lineStr.empty()) continue;
+
+        std::string trimmedLine = lineStr;
+        while (!trimmedLine.empty() && trimmedLine.back() == ' ') {
+            trimmedLine.pop_back();
+        }
+
+        size_t lineStartChar = searchCharPos;
+        if (!trimmedLine.empty()) {
+            size_t byteSearchStart = locUtf8CharToByte(cleanNoNewlines, searchCharPos);
+            size_t foundByte = cleanNoNewlines.find(trimmedLine, byteSearchStart);
+            if (foundByte != std::string::npos) {
+                lineStartChar = locUtf8Length(cleanNoNewlines.substr(0, foundByte));
+            }
+        }
+
+        locApplyBMFontColors(bm, spans, lineStartChar);
+
+        size_t trimmedLen = locUtf8Length(trimmedLine);
+        searchCharPos = lineStartChar + trimmedLen;
+        size_t nextByte = locUtf8CharToByte(cleanNoNewlines, searchCharPos);
+        if (nextByte < cleanNoNewlines.size() && cleanNoNewlines[nextByte] == ' ') {
+            ++searchCharPos;
+        }
+    }
+}
+
+static void locApplyTextAreaColors(TextArea* ta, std::string const& rawText) {
+    if (!ta) return;
+    locForceWhiteNodes(ta);
+    if (ta->m_label) {
+        locApplyMultilineContainerColors(ta->m_label, rawText);
+    }
+}
+
+// --- Placeholder Template Engine (%d, %i, %u, %f, %s, %c, %%) ---
+
+struct LocFormatToken {
+    bool isPlaceholder = false;
+    std::string literal;
+    char spec = 0;
+    int argIndex = 0;
+};
+
+static bool locContainsPlaceholder(std::string const& pattern) {
+    for (size_t i = 0; i + 1 < pattern.size(); ++i) {
+        if (pattern[i] == '%') {
+            if (pattern[i + 1] == '%') {
+                ++i;
+                continue;
+            }
+            size_t j = i + 1;
+            while (j < pattern.size() && (std::isdigit(static_cast<unsigned char>(pattern[j])) || pattern[j] == '$' || pattern[j] == '.' || pattern[j] == '-' || pattern[j] == '+' || pattern[j] == 'l' || pattern[j] == 'z')) {
+                ++j;
+            }
+            if (j < pattern.size()) {
+                char sp = pattern[j];
+                if (sp == 'd' || sp == 'i' || sp == 'u' || sp == 'f' || sp == 's' || sp == 'c') {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+static std::vector<LocFormatToken> locTokenizePattern(std::string const& pattern) {
+    std::vector<LocFormatToken> tokens;
+    std::string currentLit;
+    int nextAutoIdx = 1;
+
+    for (size_t i = 0; i < pattern.size(); ++i) {
+        if (pattern[i] == '%' && i + 1 < pattern.size()) {
+            if (pattern[i + 1] == '%') {
+                currentLit += '%';
+                ++i;
+                continue;
+            }
+
+            size_t j = i + 1;
+            int posIdx = 0;
+
+            size_t numStart = j;
+            while (j < pattern.size() && std::isdigit(static_cast<unsigned char>(pattern[j]))) {
+                ++j;
+            }
+            if (j < pattern.size() && pattern[j] == '$' && j > numStart) {
+                posIdx = std::atoi(pattern.substr(numStart, j - numStart).c_str());
+                ++j;
+            } else {
+                j = i + 1;
+            }
+
+            while (j < pattern.size() && (std::isdigit(static_cast<unsigned char>(pattern[j])) || pattern[j] == '.' || pattern[j] == '-' || pattern[j] == '+' || pattern[j] == 'l' || pattern[j] == 'z')) {
+                ++j;
+            }
+
+            if (j < pattern.size()) {
+                char sp = pattern[j];
+                if (sp == 'd' || sp == 'i' || sp == 'u' || sp == 'f' || sp == 's' || sp == 'c') {
+                    if (!currentLit.empty()) {
+                        tokens.push_back({false, currentLit, 0, 0});
+                        currentLit.clear();
+                    }
+                    LocFormatToken tok;
+                    tok.isPlaceholder = true;
+                    tok.spec = sp;
+                    tok.argIndex = (posIdx > 0) ? posIdx : nextAutoIdx++;
+                    tokens.push_back(std::move(tok));
+                    i = j;
+                    continue;
+                }
+            }
+        }
+        currentLit += pattern[i];
+    }
+
+    if (!currentLit.empty()) {
+        tokens.push_back({false, currentLit, 0, 0});
+    }
+    return tokens;
+}
+
+static bool locMatchPlaceholderRecursive(
+    std::vector<LocFormatToken> const& tokens,
+    size_t tokIdx,
+    std::string const& input,
+    size_t pos,
+    bool caseSensitive,
+    std::vector<std::string>& captured
+) {
+    if (tokIdx == tokens.size()) {
+        return pos == input.size();
+    }
+
+    auto const& tok = tokens[tokIdx];
+    if (!tok.isPlaceholder) {
+        size_t len = tok.literal.size();
+        if (pos + len > input.size()) return false;
+        std::string sub = input.substr(pos, len);
+        if (caseSensitive) {
+            if (sub != tok.literal) return false;
+        } else {
+            if (locToLowerAscii(sub) != locToLowerAscii(tok.literal)) return false;
+        }
+        return locMatchPlaceholderRecursive(tokens, tokIdx + 1, input, pos + len, caseSensitive, captured);
+    }
+
+    if (tok.spec == 'c') {
+        if (pos >= input.size()) return false;
+        size_t charBytes = 1;
+        unsigned char c = static_cast<unsigned char>(input[pos]);
+        if ((c & 0xE0) == 0xC0) charBytes = 2;
+        else if ((c & 0xF0) == 0xE0) charBytes = 3;
+        else if ((c & 0xF8) == 0xF0) charBytes = 4;
+        if (pos + charBytes > input.size()) charBytes = 1;
+
+        captured.push_back(input.substr(pos, charBytes));
+        if (locMatchPlaceholderRecursive(tokens, tokIdx + 1, input, pos + charBytes, caseSensitive, captured)) {
+            return true;
+        }
+        captured.pop_back();
+        return false;
+    }
+
+    if (tok.spec == 'd' || tok.spec == 'i' || tok.spec == 'u') {
+        size_t end = pos;
+        if (end < input.size() && (input[end] == '-' || input[end] == '+') && tok.spec != 'u') {
+            ++end;
+        }
+        size_t digitsStart = end;
+        while (end < input.size() && std::isdigit(static_cast<unsigned char>(input[end]))) {
+            ++end;
+        }
+        if (end == digitsStart) return false;
+
+        for (size_t tryEnd = end; tryEnd > digitsStart; --tryEnd) {
+            captured.push_back(input.substr(pos, tryEnd - pos));
+            if (locMatchPlaceholderRecursive(tokens, tokIdx + 1, input, tryEnd, caseSensitive, captured)) {
+                return true;
+            }
+            captured.pop_back();
+        }
+        return false;
+    }
+
+    if (tok.spec == 'f') {
+        size_t end = pos;
+        if (end < input.size() && (input[end] == '-' || input[end] == '+')) {
+            ++end;
+        }
+        size_t numStart = end;
+        bool hasDot = false;
+        bool hasDigit = false;
+        while (end < input.size()) {
+            char ch = input[end];
+            if (std::isdigit(static_cast<unsigned char>(ch))) {
+                hasDigit = true;
+                ++end;
+            } else if (ch == '.' && !hasDot) {
+                hasDot = true;
+                ++end;
+            } else {
+                break;
+            }
+        }
+        if (!hasDigit || end == numStart) return false;
+
+        for (size_t tryEnd = end; tryEnd > numStart; --tryEnd) {
+            if (input[tryEnd - 1] == '.') continue;
+            captured.push_back(input.substr(pos, tryEnd - pos));
+            if (locMatchPlaceholderRecursive(tokens, tokIdx + 1, input, tryEnd, caseSensitive, captured)) {
+                return true;
+            }
+            captured.pop_back();
+        }
+        return false;
+    }
+
+    if (tok.spec == 's') {
+        if (tokIdx + 1 == tokens.size()) {
+            captured.push_back(input.substr(pos));
+            return true;
+        }
+
+        auto const& nextTok = tokens[tokIdx + 1];
+        if (!nextTok.isPlaceholder && !nextTok.literal.empty()) {
+            size_t searchPos = pos;
+            while (searchPos <= input.size()) {
+                size_t found = std::string::npos;
+                if (caseSensitive) {
+                    found = input.find(nextTok.literal, searchPos);
+                } else {
+                    found = locToLowerAscii(input).find(locToLowerAscii(nextTok.literal), searchPos);
+                }
+                if (found == std::string::npos) break;
+
+                captured.push_back(input.substr(pos, found - pos));
+                if (locMatchPlaceholderRecursive(tokens, tokIdx + 1, input, found, caseSensitive, captured)) {
+                    return true;
+                }
+                captured.pop_back();
+                searchPos = found + 1;
+            }
+            return false;
+        } else {
+            for (size_t tryEnd = pos; tryEnd <= input.size(); ++tryEnd) {
+                captured.push_back(input.substr(pos, tryEnd - pos));
+                if (locMatchPlaceholderRecursive(tokens, tokIdx + 1, input, tryEnd, caseSensitive, captured)) {
+                    return true;
+                }
+                captured.pop_back();
+            }
+            return false;
+        }
+    }
+
+    return false;
+}
+
+static std::optional<std::string> locFormatWithCaptured(
+    std::string const& targetTemplate,
+    std::vector<std::string> const& captured
+) {
+    auto outTokens = locTokenizePattern(targetTemplate);
+    std::string result;
+    for (auto const& tok : outTokens) {
+        if (!tok.isPlaceholder) {
+            result += tok.literal;
+        } else {
+            int idx = tok.argIndex - 1;
+            if (idx < 0 || static_cast<size_t>(idx) >= captured.size()) {
+                return std::nullopt;
+            }
+            result += captured[idx];
+        }
+    }
+    return result;
+}
+
+static std::optional<std::string> locTryMatchTemplate(
+    std::string const& pattern,
+    std::string const& targetTemplate,
+    std::string const& currentText,
+    bool caseSensitive
+) {
+    auto tokens = locTokenizePattern(pattern);
+    if (tokens.empty()) return std::nullopt;
+
+    std::vector<std::string> captured;
+    if (locMatchPlaceholderRecursive(tokens, 0, currentText, 0, caseSensitive, captured)) {
+        return locFormatWithCaptured(targetTemplate, captured);
+    }
+    return std::nullopt;
+}
+
+// --- JSON Loading & Parsing ---
 
 static bool locIsRussian() {
     auto lang = Mod::get()->getSettingValue<std::string>("language");
@@ -52,22 +589,15 @@ static std::optional<matjson::Value> locLoadJson(std::string const& fileName) {
     };
 
     for (auto const& path : candidates) {
-        log::debug("Loading JSON: {}", path.string());
-        if (!path.exists()) {
-            log::warn("JSON not found: {}", path.string());
-            continue;
-        }
-        
+        if (!path.exists()) continue;
         auto res = file::readJson(path);
         if (!res) {
             log::warn("Failed to parse {}: {}", path.string(), res.unwrapErr());
             continue;
         }
-
-        log::debug("Loaded {}", path.string());
         return *res;
     }
-    
+
     return std::nullopt;
 }
 
@@ -86,9 +616,62 @@ static std::optional<double> locJsonNumber(matjson::Value const& v, char const* 
     return std::nullopt;
 }
 
+static std::optional<bool> locJsonBool(matjson::Value const& v, char const* key) {
+    if (!v.contains(key)) return std::nullopt;
+    auto r = v[key].asBool();
+    if (r) return *r;
+    return std::nullopt;
+}
+
+static void locAddKeyEntry(
+    std::string const& keyId,
+    matjson::Value const& val,
+    std::optional<std::string> const& groupLayer
+) {
+    LocKeyEntry e;
+    e.id = keyId;
+    e.layer = groupLayer;
+
+    if (val.isString()) {
+        e.originalText = val.asString().unwrapOr("");
+    } else if (val.isObject()) {
+        e.originalText = locJsonString(val, "text");
+        if (auto s = locJsonString(val, "node"); !s.empty()) e.nodeId = s;
+        if (auto s = locJsonString(val, "nodeId"); !s.empty()) e.nodeId = s;
+        if (auto s = locJsonString(val, "parent"); !s.empty()) e.parentId = s;
+        if (auto s = locJsonString(val, "parentId"); !s.empty()) e.parentId = s;
+        if (auto s = locJsonString(val, "layer"); !s.empty()) e.layer = s;
+        if (auto s = locJsonString(val, "layerName"); !s.empty()) e.layer = s;
+
+        if (auto mw = locJsonNumber(val, "maxWidth")) e.maxWidth = static_cast<float>(*mw);
+        else if (auto lw = locJsonNumber(val, "limitWidth")) e.maxWidth = static_cast<float>(*lw);
+
+        if (auto ms = locJsonNumber(val, "minScale")) e.minScale = static_cast<float>(*ms);
+        if (auto c = locJsonBool(val, "contains")) e.contains = *c;
+        if (auto cs = locJsonBool(val, "caseSensitive")) e.caseSensitive = *cs;
+    } else {
+        return;
+    }
+
+    if (e.originalText.empty()) return;
+
+    e.hasPlaceholders = locContainsPlaceholder(e.originalText);
+    size_t idx = g_locKeys.size();
+
+    if (!e.contains && !e.hasPlaceholders) {
+        g_locExactIndex[e.originalText].push_back(idx);
+        auto stripped = locStripTags(e.originalText);
+        if (stripped != e.originalText) {
+            g_locExactIndex[stripped].push_back(idx);
+        }
+    }
+
+    g_locKeys.push_back(std::move(e));
+}
+
 static void locParseKeys(matjson::Value const& root) {
     g_locKeys.clear();
-    g_locTextToKey.clear();
+    g_locExactIndex.clear();
 
     if (!root.isObject()) {
         log::error("keys.json must be an object");
@@ -96,27 +679,13 @@ static void locParseKeys(matjson::Value const& root) {
     }
 
     for (auto const& [keyId, val] : root) {
-        LocKeyEntry e;
-        e.id = keyId;
-
-        if (val.isString()) {
-            e.originalText = val.asString().unwrapOr("");
-        } else if (val.isObject()) {
-            e.originalText = locJsonString(val, "text");
-            if (auto s = locJsonString(val, "node"); !s.empty()) e.nodeId = s;
-            if (auto s = locJsonString(val, "nodeId"); !s.empty()) e.nodeId = s;
-            if (auto s = locJsonString(val, "parent"); !s.empty()) e.parentId = s;
-            if (auto s = locJsonString(val, "parentId"); !s.empty()) e.parentId = s;
-            if (auto s = locJsonString(val, "layer"); !s.empty()) e.layer = s;
-            if (auto s = locJsonString(val, "layerName"); !s.empty()) e.layer = s;
+        if (val.isObject() && !val.contains("text")) {
+            for (auto const& [subKeyId, subVal] : val) {
+                locAddKeyEntry(subKeyId, subVal, keyId);
+            }
         } else {
-            continue;
+            locAddKeyEntry(keyId, val, std::nullopt);
         }
-
-        if (!e.originalText.empty()) {
-            g_locTextToKey[e.originalText] = e.id;
-        }
-        g_locKeys.push_back(std::move(e));
     }
 }
 
@@ -157,12 +726,17 @@ static void locParseTranslations(matjson::Value const& root) {
                 t.hasOffset = true;
             }
             if (auto s = locJsonNumber(val, "scale")) {
-                t.scaleDelta = static_cast<float>(*s);
+                t.scaleMult = static_cast<float>(*s);
                 t.hasScale = true;
             } else if (auto s = locJsonNumber(val, "size")) {
-                t.scaleDelta = static_cast<float>(*s);
+                t.scaleMult = static_cast<float>(*s);
                 t.hasScale = true;
             }
+
+            if (auto mw = locJsonNumber(val, "maxWidth")) t.maxWidth = static_cast<float>(*mw);
+            else if (auto lw = locJsonNumber(val, "limitWidth")) t.maxWidth = static_cast<float>(*lw);
+
+            if (auto ms = locJsonNumber(val, "minScale")) t.minScale = static_cast<float>(*ms);
         } else {
             continue;
         }
@@ -176,8 +750,8 @@ static void locParseTranslations(matjson::Value const& root) {
 static void locUnload() {
     g_locKeys.clear();
     g_locTranslations.clear();
-    g_locTextToKey.clear();
-    g_locProcessed.clear();
+    g_locExactIndex.clear();
+    g_locNodeStates.clear();
     g_locEnabled = false;
 }
 
@@ -194,6 +768,8 @@ static void locReload() {
         locParseTranslations(*tr);
     }
 }
+
+// --- Node Matching & Resolution ---
 
 static std::string locNodeId(CCNode* node) {
     if (!node) return "";
@@ -216,115 +792,396 @@ static std::string locClassName(CCNode* n) {
     if (status == 0 && demangled) {
         std::string result = demangled;
         std::free(demangled);
-        
         auto pos = result.rfind("::");
-
         if (pos != std::string::npos) {
             result = result.substr(pos + 2);
         }
-
         return result;
     }
-    
     return std::string(typeName);
 #endif
 }
 
 static bool locIsUnder(CCNode* node, std::string const& name) {
-    if (name.empty()) return false;
+    if (name.empty() || !node) return false;
     for (auto n = node; n; n = n->getParent()) {
         auto tn = locClassName(n);
         if (tn.empty()) continue;
-        if (tn == name) return true;
-        if (tn.find(name) != std::string::npos) return true;
+        if (tn == name || tn.find(name) != std::string::npos) return true;
     }
-
     return false;
 }
 
-static bool locMatchEntry(LocKeyEntry const& e, CCNode* labelNode, std::string const& currentText) {
-    if (!e.originalText.empty() && e.originalText != currentText) return false;
-    if (e.nodeId && locNodeId(labelNode) != *e.nodeId) return false;
+static bool locCheckNodeContext(LocKeyEntry const& e, CCNode* labelNode) {
+    if (e.nodeId) {
+        if (!labelNode || locNodeId(labelNode) != *e.nodeId) return false;
+    }
     if (e.parentId) {
+        if (!labelNode) return false;
         auto parent = labelNode->getParent();
         if (!parent || locNodeId(parent) != *e.parentId) return false;
     }
-
     if (e.layer) {
-        if (!locIsUnder(labelNode, *e.layer)) return false;
+        if (!labelNode || !locIsUnder(labelNode, *e.layer)) return false;
     }
-
     return true;
 }
 
-static std::optional<LocTranslation const*> locFind(
-    CCNode* labelNode, std::string const& currentText) {
+static LocMatchResult locBuildResult(LocKeyEntry const& e, LocTranslation const& tr, std::string finalText) {
+    LocMatchResult res;
+    res.text = std::move(finalText);
+    res.offsetX = tr.offsetX;
+    res.offsetY = tr.offsetY;
+    res.scaleMult = tr.scaleMult;
+    res.hasOffset = tr.hasOffset;
+    res.hasScale = tr.hasScale;
+    res.maxWidth = tr.maxWidth.has_value() ? tr.maxWidth : e.maxWidth;
+    res.minScale = tr.maxWidth.has_value() ? tr.minScale : e.minScale;
+    return res;
+}
+
+static std::string locReplaceSubstring(
+    std::string const& source,
+    std::string const& needle,
+    std::string const& replacement,
+    bool caseSensitive
+) {
+    if (needle.empty()) return source;
+    std::string result = source;
+
+    if (caseSensitive) {
+        size_t pos = 0;
+        while ((pos = result.find(needle, pos)) != std::string::npos) {
+            result.replace(pos, needle.size(), replacement);
+            pos += replacement.size();
+        }
+    } else {
+        std::string lowerNeedle = locToLowerAscii(needle);
+        size_t pos = 0;
+        while (pos < result.size()) {
+            std::string lowerRes = locToLowerAscii(result);
+            size_t found = lowerRes.find(lowerNeedle, pos);
+            if (found == std::string::npos) break;
+            result.replace(found, needle.size(), replacement);
+            pos = found + replacement.size();
+        }
+    }
+    return result;
+}
+
+static std::optional<LocMatchResult> locFind(CCNode* labelNode, std::string const& currentText) {
     if (!g_locEnabled || currentText.empty()) return std::nullopt;
 
-    if (auto it = g_locTextToKey.find(currentText); it != g_locTextToKey.end()) {
-        auto const& keyId = it->second;
-        for (auto const& e : g_locKeys) {
-            if (e.id != keyId) continue;
-            if (!locMatchEntry(e, labelNode, currentText)) continue;
-            if (auto tit = g_locTranslations.find(keyId); tit != g_locTranslations.end()) {
-                return &tit->second;
+    std::string strippedCurrent = locStripTags(currentText);
+
+    // 1. Exact lookup (with and without tags)
+    auto tryExact = [&](std::string const& query) -> std::optional<LocMatchResult> {
+        auto it = g_locExactIndex.find(query);
+        if (it == g_locExactIndex.end()) return std::nullopt;
+
+        for (size_t idx : it->second) {
+            auto const& e = g_locKeys[idx];
+            if (!locCheckNodeContext(e, labelNode)) continue;
+
+            if (e.originalText != currentText && locStripTags(e.originalText) != strippedCurrent) {
+                continue;
+            }
+
+            if (auto tit = g_locTranslations.find(e.id); tit != g_locTranslations.end()) {
+                return locBuildResult(e, tit->second, tit->second.text);
+            }
+        }
+        return std::nullopt;
+    };
+
+    if (auto res = tryExact(currentText)) return res;
+    if (strippedCurrent != currentText) {
+        if (auto res = tryExact(strippedCurrent)) return res;
+    }
+
+    // 2. Placeholder template matching (%d, %s, %f...)
+    for (auto const& e : g_locKeys) {
+        if (!e.hasPlaceholders || e.contains) continue;
+        if (!locCheckNodeContext(e, labelNode)) continue;
+
+        auto tit = g_locTranslations.find(e.id);
+        if (tit == g_locTranslations.end()) continue;
+
+        if (auto formatted = locTryMatchTemplate(e.originalText, tit->second.text, currentText, e.caseSensitive)) {
+            return locBuildResult(e, tit->second, *formatted);
+        }
+        if (strippedCurrent != currentText) {
+            auto strippedPattern = locStripTags(e.originalText);
+            if (auto formatted = locTryMatchTemplate(strippedPattern, tit->second.text, strippedCurrent, e.caseSensitive)) {
+                return locBuildResult(e, tit->second, *formatted);
             }
         }
     }
 
+    // 3. Substring matching ("contains": true)
+    std::string workingText = currentText;
+    bool anyReplaced = false;
+    LocKeyEntry const* lastMatchedEntry = nullptr;
+    LocTranslation const* lastMatchedTr = nullptr;
+
     for (auto const& e : g_locKeys) {
-        if (!locMatchEntry(e, labelNode, currentText)) continue;
-        if (auto tit = g_locTranslations.find(e.id); tit != g_locTranslations.end()) {
-            return &tit->second;
+        if (!e.contains) continue;
+        if (!locCheckNodeContext(e, labelNode)) continue;
+
+        auto tit = g_locTranslations.find(e.id);
+        if (tit == g_locTranslations.end()) continue;
+
+        std::string nextText = locReplaceSubstring(workingText, e.originalText, tit->second.text, e.caseSensitive);
+        if (nextText != workingText) {
+            workingText = std::move(nextText);
+            anyReplaced = true;
+            lastMatchedEntry = &e;
+            lastMatchedTr = &tit->second;
         }
+    }
+
+    if (anyReplaced && lastMatchedEntry && lastMatchedTr) {
+        return locBuildResult(*lastMatchedEntry, *lastMatchedTr, workingText);
     }
 
     return std::nullopt;
 }
 
-static void locApply(CCNode* node, LocTranslation const& tr) {
-    if (g_locProcessed.count(node)) return;
+// --- Applying Translations & Visual Adjustments ---
+
+static void locApplyTransform(CCNode* node, LocMatchResult const& res, LocNodeState& state) {
+    if (!state.transformApplied) {
+        if (res.hasOffset) {
+            auto pos = node->getPosition();
+            node->setPosition({ pos.x + res.offsetX, pos.y + res.offsetY });
+        }
+        if (res.hasScale) {
+            node->setScale(node->getScale() * res.scaleMult);
+        }
+        state.transformApplied = true;
+    }
+
+    if (res.maxWidth) {
+        if (auto bm = typeinfo_cast<CCLabelBMFont*>(node)) {
+            bm->limitLabelWidth(*res.maxWidth, bm->getScale(), res.minScale);
+        }
+    }
+}
+
+static std::vector<std::string> locExtractContainerLines(CCNode* container) {
+    std::vector<std::string> lines;
+    if (!container) return lines;
+
+    if (auto children = container->getChildren()) {
+        for (auto child : CCArrayExt<CCNode*>(children)) {
+            if (auto bm = typeinfo_cast<CCLabelBMFont*>(child)) {
+                char const* s = bm->getString();
+                std::string line = s ? s : "";
+                while (!line.empty() && (line.back() == ' ' || line.back() == '\r' || line.back() == '\n')) {
+                    line.pop_back();
+                }
+                lines.push_back(std::move(line));
+            }
+        }
+    }
+    return lines;
+}
+
+static std::string locJoinLines(std::vector<std::string> const& lines, char const* sep) {
+    std::string out;
+    for (size_t i = 0; i < lines.size(); ++i) {
+        if (i > 0) out += sep;
+        out += lines[i];
+    }
+    return out;
+}
+
+static std::optional<LocMatchResult> locFindForMultilineContainer(CCNode* targetNode, CCNode* linesContainer) {
+    auto lines = locExtractContainerLines(linesContainer);
+    if (lines.empty()) return std::nullopt;
+
+    if (lines.size() > 1) {
+        std::string withNewlines = locJoinLines(lines, "\n");
+        if (auto found = locFind(targetNode, withNewlines)) {
+            return found;
+        }
+    }
+
+    std::string withSpaces = locJoinLines(lines, " ");
+    return locFind(targetNode, withSpaces);
+}
+
+static void locMarkContainerChildren(CCNode* container) {
+    if (!container) return;
+    g_locNodeStates[container].transformApplied = true;
+    if (auto children = container->getChildren()) {
+        for (auto child : CCArrayExt<CCNode*>(children)) {
+            g_locNodeStates[child].transformApplied = true;
+        }
+    }
+}
+
+static void locSyncTextInputPlaceholder(CCNode* labelNode, std::string const& cleanText) {
+    if (!labelNode) return;
+    if (auto input = typeinfo_cast<CCTextInputNode*>(labelNode->getParent())) {
+        if (static_cast<void*>(input->m_textField) == static_cast<void*>(labelNode)) {
+            input->m_caption = cleanText;
+        }
+    }
+}
+
+static std::string locDetectFntFile(CCNode* container) {
+    if (container) {
+        if (auto children = container->getChildren()) {
+            for (auto child : CCArrayExt<CCNode*>(children)) {
+                if (auto bm = typeinfo_cast<CCLabelBMFont*>(child)) {
+                    if (char const* fnt = bm->getFntFile(); fnt && *fnt) {
+                        return std::string(fnt);
+                    }
+                }
+            }
+        }
+    }
+    return "bigFont.fnt";
+}
+
+static void locApply(CCNode* node, LocMatchResult const& res) {
+    if (!node || g_locInHook) return;
+
+    auto& state = g_locNodeStates[node];
+
+    g_locInHook = true;
+    struct HookGuard { ~HookGuard() { g_locInHook = false; } } guard;
+
+    if (auto ta = typeinfo_cast<TextArea*>(node)) {
+        auto [cleanText, spans] = locParseColorTags(res.text);
+        ta->m_disableColor = true;
+        locForceWhiteNodes(ta);
+
+        if (state.appliedText != cleanText) {
+            ta->setString(cleanText);
+            state.appliedText = cleanText;
+        }
+        state.rawText = res.text;
+
+        locApplyTextAreaColors(ta, res.text);
+        locApplyTransform(ta, res, state);
+        if (ta->m_label) {
+            locMarkContainerChildren(ta->m_label);
+        }
+
+        Ref<TextArea> safeTa = ta;
+        std::string savedRaw = res.text;
+        Loader::get()->queueInMainThread([safeTa, savedRaw]() {
+            if (g_locEnabled && safeTa) {
+                locApplyTextAreaColors(safeTa, savedRaw);
+            }
+        });
+        return;
+    }
+
+    if (auto mbf = typeinfo_cast<MultilineBitmapFont*>(node)) {
+        auto [cleanText, spans] = locParseColorTags(res.text);
+        locForceWhiteNodes(mbf);
+
+        if (state.appliedText != cleanText) {
+            std::string fnt = locDetectFntFile(mbf);
+            float scale = 1.0f;
+            if (auto children = mbf->getChildren(); children && children->count() > 0) {
+                if (auto firstBm = typeinfo_cast<CCLabelBMFont*>(children->objectAtIndex(0))) {
+                    scale = firstBm->getScale();
+                }
+            }
+            float width = mbf->getContentSize().width;
+            CCPoint anchor = mbf->getAnchorPoint();
+
+            mbf->removeAllChildrenWithCleanup(true);
+            mbf->initWithFont(
+                fnt.c_str(), cleanText, scale, width > 0.f ? width : 300.f,
+                anchor, 0, true, false, 0, 0.f
+            );
+            state.appliedText = cleanText;
+        }
+        state.rawText = res.text;
+
+        locApplyMultilineContainerColors(mbf, res.text);
+        locApplyTransform(mbf, res, state);
+        locMarkContainerChildren(mbf);
+
+        Ref<MultilineBitmapFont> safeMbf = mbf;
+        std::string savedRaw = res.text;
+        Loader::get()->queueInMainThread([safeMbf, savedRaw]() {
+            if (g_locEnabled && safeMbf) {
+                locApplyMultilineContainerColors(safeMbf, savedRaw);
+            }
+        });
+        return;
+    }
 
     if (auto bm = typeinfo_cast<CCLabelBMFont*>(node)) {
-        g_locProcessed.insert(node);
-        bm->setString(tr.text.c_str());
-        if (tr.hasOffset) {
-            auto pos = bm->getPosition();
-            bm->setPosition({ pos.x + tr.offsetX, pos.y + tr.offsetY });
+        auto [cleanText, spans] = locParseColorTags(res.text);
+        locForceWhiteNodes(bm);
+
+        if (state.appliedText != cleanText) {
+            bm->setString(cleanText.c_str());
+            state.appliedText = cleanText;
+            locSyncTextInputPlaceholder(bm, cleanText);
         }
-        if (tr.hasScale) {
-            bm->setScale(bm->getScale() + tr.scaleDelta);
-        }
+        state.rawText = res.text;
+
+        locApplyBMFontColors(bm, spans);
+        locApplyTransform(bm, res, state);
         return;
     }
 
     if (auto ttf = typeinfo_cast<CCLabelTTF*>(node)) {
-        g_locProcessed.insert(node);
-        ttf->setString(tr.text.c_str());
-        if (tr.hasOffset) {
-            auto pos = ttf->getPosition();
-            ttf->setPosition({ pos.x + tr.offsetX, pos.y + tr.offsetY });
+        auto [cleanText, spans] = locParseColorTags(res.text);
+        if (state.appliedText != cleanText) {
+            ttf->setString(cleanText.c_str());
+            state.appliedText = cleanText;
+            locSyncTextInputPlaceholder(ttf, cleanText);
         }
-        if (tr.hasScale) {
-            ttf->setScale(ttf->getScale() + tr.scaleDelta);
+        state.rawText = res.text;
+
+        if (!spans.empty()) {
+            ttf->setColor(spans[0].color);
+        } else {
+            ttf->setColor(ccColor3B{255, 255, 255});
         }
+        locApplyTransform(ttf, res, state);
     }
 }
 
 static void locRecursive(CCNode* node) {
     if (!node || !g_locEnabled) return;
 
+    if (auto ta = typeinfo_cast<TextArea*>(node)) {
+        if (auto found = locFindForMultilineContainer(ta, ta->m_label)) {
+            locApply(ta, *found);
+        }
+        return;
+    }
+
+    if (auto mbf = typeinfo_cast<MultilineBitmapFont*>(node)) {
+        if (auto found = locFindForMultilineContainer(mbf, mbf)) {
+            locApply(mbf, *found);
+        }
+        return;
+    }
+
     if (auto bm = typeinfo_cast<CCLabelBMFont*>(node)) {
-        char const* s = bm->getString();
-        std::string text = s ? s : "";
-        if (auto found = locFind(bm, text)) {
-            locApply(bm, **found);
+        if (!locIsUnder(bm, "TextArea") && !locIsUnder(bm, "MultilineBitmapFont")) {
+            char const* s = bm->getString();
+            std::string text = s ? s : "";
+            if (auto found = locFind(bm, text)) {
+                locApply(bm, *found);
+            }
         }
     } else if (auto ttf = typeinfo_cast<CCLabelTTF*>(node)) {
         char const* s = ttf->getString();
         std::string text = s ? s : "";
         if (auto found = locFind(ttf, text)) {
-            locApply(ttf, **found);
+            locApply(ttf, *found);
         }
     }
 
@@ -344,31 +1201,189 @@ static void locScene() {
 
 static void locOnSceneChanged() {
     if (!g_locEnabled) return;
-    g_locProcessed.clear();
+    g_locNodeStates.clear();
     locScene();
 }
 
-class $modify(CCLabelBMFont) {
-    void setString(char const* newString, bool needUpdateLabel) {
-        CCLabelBMFont::setString(newString, needUpdateLabel);
-        if (!g_locEnabled || !newString) return;
-        if (g_locProcessed.count(this)) return;
+// --- Hooks ---
 
-        if (auto found = locFind(this, newString)) {
-            locApply(this, **found);
+class $modify(LocTextArea, TextArea) {
+    static TextArea* create(
+        std::string str, char const* font, float scale, float width,
+        CCPoint anchor, float lineHeight, bool disableColor, int maxEmoji
+    ) {
+        if (g_locEnabled && !g_locInHook) {
+            if (auto found = locFind(nullptr, str)) {
+                auto [cleanText, spans] = locParseColorTags(found->text);
+                g_locInHook = true;
+                auto ta = TextArea::create(
+                    cleanText, font, scale, width, anchor, lineHeight, true, maxEmoji
+                );
+                g_locInHook = false;
+
+                if (ta) {
+                    ta->m_disableColor = true;
+                    locApplyTextAreaColors(ta, found->text);
+
+                    auto& st = g_locNodeStates[ta];
+                    st.appliedText = cleanText;
+                    st.rawText = found->text;
+                    locApplyTransform(ta, *found, st);
+                    if (ta->m_label) {
+                        locMarkContainerChildren(ta->m_label);
+                    }
+
+                    Ref<TextArea> safeTa = ta;
+                    std::string savedRaw = found->text;
+                    Loader::get()->queueInMainThread([safeTa, savedRaw]() {
+                        if (g_locEnabled && safeTa) {
+                            locApplyTextAreaColors(safeTa, savedRaw);
+                        }
+                    });
+                }
+                return ta;
+            }
         }
+        return TextArea::create(str, font, scale, width, anchor, lineHeight, disableColor, maxEmoji);
+    }
+
+    void setString(std::string str) {
+        if (g_locEnabled && !g_locInHook) {
+            auto it = g_locNodeStates.find(this);
+            if (it != g_locNodeStates.end() && it->second.appliedText == str) {
+                this->m_disableColor = true;
+                locForceWhiteNodes(this);
+                g_locInHook = true;
+                TextArea::setString(str);
+                g_locInHook = false;
+                if (!it->second.rawText.empty()) {
+                    locApplyTextAreaColors(this, it->second.rawText);
+                }
+                return;
+            }
+
+            if (auto found = locFind(this, str)) {
+                locApply(this, *found);
+                return;
+            }
+        }
+        TextArea::setString(str);
+    }
+};
+
+class $modify(LocMultilineBitmapFont, MultilineBitmapFont) {
+    bool initWithFont(
+        char const* font, std::string text, float scale, float width,
+        CCPoint anchor, int height, bool disableColor, bool p7, int p8, float p9
+    ) {
+        if (g_locEnabled && !g_locInHook) {
+            if (auto found = locFind(nullptr, text)) {
+                auto [cleanText, spans] = locParseColorTags(found->text);
+                g_locInHook = true;
+                bool ok = MultilineBitmapFont::initWithFont(
+                    font, cleanText, scale, width, anchor, height, true, p7, p8, p9
+                );
+                g_locInHook = false;
+
+                if (ok) {
+                    locApplyMultilineContainerColors(this, found->text);
+                    auto& st = g_locNodeStates[this];
+                    st.appliedText = cleanText;
+                    st.rawText = found->text;
+                    locMarkContainerChildren(this);
+                }
+                return ok;
+            }
+        }
+        return MultilineBitmapFont::initWithFont(
+            font, text, scale, width, anchor, height, disableColor, p7, p8, p9
+        );
+    }
+};
+
+class $modify(CCLabelBMFont) {
+    bool initWithString(char const* str, char const* fntFile, float width, CCTextAlignment alignment, CCPoint imageOffset) {
+        if (!CCLabelBMFont::initWithString(str, fntFile, width, alignment, imageOffset)) {
+            return false;
+        }
+        if (g_locEnabled && !g_locInHook && str) {
+            if (!locIsUnder(this, "TextArea") && !locIsUnder(this, "MultilineBitmapFont")) {
+                if (auto found = locFind(this, str)) {
+                    locApply(this, *found);
+                }
+            }
+        }
+        return true;
+    }
+
+    void setString(char const* newString, bool needUpdateLabel) {
+        if (!g_locEnabled || !newString || g_locInHook) {
+            CCLabelBMFont::setString(newString, needUpdateLabel);
+            return;
+        }
+
+        if (locIsUnder(this, "TextArea") || locIsUnder(this, "MultilineBitmapFont")) {
+            CCLabelBMFont::setString(newString, needUpdateLabel);
+            return;
+        }
+
+        std::string incoming(newString);
+
+        auto it = g_locNodeStates.find(this);
+        if (it != g_locNodeStates.end() && it->second.appliedText == incoming) {
+            CCLabelBMFont::setString(newString, needUpdateLabel);
+            return;
+        }
+
+        if (auto found = locFind(this, incoming)) {
+            locApply(this, *found);
+            return;
+        }
+
+        CCLabelBMFont::setString(newString, needUpdateLabel);
     }
 };
 
 class $modify(CCLabelTTF) {
     void setString(char const* newString) {
-        CCLabelTTF::setString(newString);
-        if (!g_locEnabled || !newString) return;
-        if (g_locProcessed.count(this)) return;
-
-        if (auto found = locFind(this, newString)) {
-            locApply(this, **found);
+        if (!g_locEnabled || !newString || g_locInHook) {
+            CCLabelTTF::setString(newString);
+            return;
         }
+
+        std::string incoming(newString);
+
+        auto it = g_locNodeStates.find(this);
+        if (it != g_locNodeStates.end() && it->second.appliedText == incoming) {
+            CCLabelTTF::setString(newString);
+            return;
+        }
+
+        if (auto found = locFind(this, incoming)) {
+            locApply(this, *found);
+            return;
+        }
+
+        CCLabelTTF::setString(newString);
+    }
+};
+
+class $modify(LocTextInputNode, CCTextInputNode) {
+    bool init(float width, float height, char const* caption, char const* thonburi, int maxCharCount, char const* font) {
+        if (g_locEnabled && !g_locInHook && caption) {
+            if (auto found = locFind(nullptr, caption)) {
+                auto [cleanText, spans] = locParseColorTags(found->text);
+                bool ok = CCTextInputNode::init(width, height, cleanText.c_str(), thonburi, maxCharCount, font);
+                if (ok) {
+                    this->m_caption = cleanText;
+                    if (this->m_textField) {
+                        g_locNodeStates[this->m_textField].appliedText = cleanText;
+                    }
+                }
+                return ok;
+            }
+        }
+        return CCTextInputNode::init(width, height, caption, thonburi, maxCharCount, font);
     }
 };
 
@@ -390,6 +1405,25 @@ class $modify(CCDirector) {
 };
 
 class $modify(LocNode, CCNode) {
+    void cleanup() {
+        g_locNodeStates.erase(this);
+        CCNode::cleanup();
+    }
+
+    void onEnter() {
+        CCNode::onEnter();
+        if (!g_locEnabled) return;
+
+        auto it = g_locNodeStates.find(this);
+        if (it != g_locNodeStates.end() && !it->second.rawText.empty()) {
+            if (auto ta = typeinfo_cast<TextArea*>(this)) {
+                locApplyTextAreaColors(ta, it->second.rawText);
+            } else if (auto mbf = typeinfo_cast<MultilineBitmapFont*>(this)) {
+                locApplyMultilineContainerColors(mbf, it->second.rawText);
+            }
+        }
+    }
+
     void addChild(CCNode* child) {
         CCNode::addChild(child);
         if (!g_locEnabled || !child) return;
