@@ -1099,27 +1099,52 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
 
             mbf->removeAllChildrenWithCleanup(true);
     #if defined(GEODE_IS_IOS)
-            if (auto tempMbf = MultilineBitmapFont::createWithFont(
-                fnt.c_str(), cleanText, scale, width > 0.f ? width : 300.f,
-                anchor, 0, true, false, 0, 0.f
-            )) {
-                mbf->setContentSize(tempMbf->getContentSize());
-                if (auto tempChildren = tempMbf->getChildren()) {
-                    CCArray* copy = CCArray::createWithArray(tempChildren);
-                    for (auto child : CCArrayExt<CCNode*>(copy)) {
-                        child->retain();
-                        child->removeFromParentAndCleanup(false);
-                        mbf->addChild(child);
-                        child->release();
-                    }
+            std::vector<std::string> newLines;
+            size_t startPos = 0;
+            while (true) {
+                size_t nl = cleanText.find('\n', startPos);
+                if (nl == std::string::npos) {
+                    newLines.push_back(cleanText.substr(startPos));
+                    break;
                 }
+                newLines.push_back(cleanText.substr(startPos, nl - startPos));
+                startPos = nl + 1;
+            }
+
+            float lineSpacing = 28.0f * scale;
+            float maxLineW = 0.f;
+            std::vector<CCLabelBMFont*> createdLines;
+
+            for (auto const& ln : newLines) {
+                auto bmLine = CCLabelBMFont::create(ln.c_str(), fnt.c_str());
+                if (bmLine) {
+                    bmLine->setScale(scale);
+                    bmLine->setAnchorPoint(anchor);
+                    float w = bmLine->getContentSize().width * scale;
+                    if (w > maxLineW) maxLineW = w;
+                    if (bmLine->getContentSize().height > 0.f) {
+                        lineSpacing = bmLine->getContentSize().height * scale;
+                    }
+                    createdLines.push_back(bmLine);
+                }
+            }
+
+            float totalHeight = lineSpacing * static_cast<float>(createdLines.size());
+            float finalWidth = width > 0.f ? width : maxLineW;
+            mbf->setContentSize({ finalWidth, totalHeight });
+
+            for (size_t i = 0; i < createdLines.size(); ++i) {
+                float posX = finalWidth * anchor.x;
+                float posY = totalHeight - (static_cast<float>(i) + (1.0f - anchor.y)) * lineSpacing;
+                createdLines[i]->setPosition({ posX, posY });
+                mbf->addChild(createdLines[i]);
             }
     #else
             mbf->initWithFont(
                 fnt.c_str(), cleanText, scale, width > 0.f ? width : 300.f,
                 anchor, 0, true, false, 0, 0.f
             );
-        #endif
+    #endif
             state.appliedText = cleanText;
         }
         state.rawText = res.text;
