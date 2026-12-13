@@ -28,7 +28,7 @@ static std::unordered_map<int, LevelData> loadLevels() {
         }
         std::string currentHash = configHasher.finish().toString();
 
-        std::string expectedHash = "a47b17b61e8d0008fb52ac6413b4ce7e3407550ecaedf9a042d24f54e0d96c69";
+        std::string expectedHash = "0939d4040dc7a18861865a035c23c92a8da1ca16b51d1f3e02c1df8e9911438c";
 
         if (currentHash != expectedHash) {
             return levels;
@@ -387,6 +387,24 @@ class $modify(LevelSelectLayer) {
         m_scrollLayer->instantMoveToPage(targetPage);
 
         return true;
+    }
+
+    ccColor3B colorForPage(int page) {
+        switch (page) {
+            case 22:
+                return GameManager::sharedState()->colorForIdx(10);
+
+            case 23:
+                return GameManager::sharedState()->colorForIdx(9);
+
+            case 24:
+                return GameManager::sharedState()->colorForIdx(1);
+
+            case 25:
+                return GameManager::sharedState()->colorForIdx(1);
+        }
+
+        return LevelSelectLayer::colorForPage(page);
     }
 };
 

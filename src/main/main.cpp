@@ -16,7 +16,7 @@ static TaskHolder<web::WebResponse> s_updateCheckTask;
 static TaskHolder<web::WebResponse> s_downloadTask;
 static bool s_updateDismissedThisSession = false;
 
-class UpdateCompletePopup : public geode::Popup {
+class UpdateCompletePopup : public Popup {
 protected:
     bool init() override {
         if (!Popup::init(300.f, 160.f)) return false;
@@ -390,11 +390,10 @@ class $modify(MyMenuLayer, MenuLayer) {
         if (!MenuLayer::init()) return false;
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
-        auto themesButton = Button::createWithNode(
+        auto themesButton = CCMenuItemSpriteExtra::create(
             CircleButtonSprite::createWithSpriteFrameName("tabsek.png"_spr, 0.85f, CircleBaseColor::Blue, CircleBaseSize::MediumAlt),
-            [this](Button* sender) {
-                onOpenSettings(nullptr);
-            }
+            this,
+            menu_selector(MyMenuLayer::onOpenSettings)
         );
 
         themesButton->setID("themes-button"_spr);

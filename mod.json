@@ -93,9 +93,7 @@
 			"resources/tabz.rusdash/resources/*.png",
 			"resources/tabz.rusdash/resources/*.fnt",
 			"resources/tabz.rusdash/resources/*.plist",
-			"resources/tabz.rusdash/resources/*.mp3",
-			"resources/tabz.rusdash/resources/geode.loader/*.png",
-			"resources/tabz.rusdash/resources/geode.loader/*.fnt"
+			"resources/tabz.rusdash/musics/default.mp3"
 		]
 	},
 	"api": {
