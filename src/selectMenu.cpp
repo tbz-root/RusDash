@@ -5,10 +5,14 @@ using namespace geode::prelude;
 #include <string>
 #include "hpp/selectMenu.hpp"
 bool ThemePopup::init() {
-    if (!Popup::init(280.f, 220.f, "GJ_square01.png"))
+    if (!Popup::init(280.f, 220.f, "GJ_square02.png"))
         return false;
 
-    this->setTitle("Выберите тему");
+    if (Mod::get()->getSettingValue<std::string>("language") == "Русский") {
+        this->setTitle("Выберите тему");
+    } else {
+        this->setTitle("Select theme");
+    }
 
     m_settingsBtn = Button::createWithSpriteFrameName(
         "GJ_optionsBtn_001.png",
@@ -55,7 +59,12 @@ void ThemePopup::fetchAvailableThemes() {
             }
 
             if (response.code() != 200) {
-                FLAlertLayer::create("Ошибка", "Невозможно загрузить список тем.", "OK")->show();
+                if (Mod::get()->getSettingValue<std::string>("language") == "Русский") {
+                    FLAlertLayer::create("Ошибка", "Невозможно загрузить список тем.", "ОК")->show();
+                } else {
+                    FLAlertLayer::create("Error", "Unable to load theme list.", "OK")->show();
+                }
+                
                 return;
             }
 
@@ -134,13 +143,25 @@ void ThemePopup::onSelectTheme(CCObject* sender) {
                 std::string responseStr = response.string().unwrapOr("-1");
 
                 if (responseStr == "1") {
-                    FLAlertLayer::create("Успешно", "Вы успешно применили тему!", "OK")->show();
+                    if (Mod::get()->getSettingValue<std::string>("language") == "Русский") {
+                        FLAlertLayer::create("Успешно", "Вы успешно применили тему!", "ОК")->show();
+                    } else {
+                        FLAlertLayer::create("Success", "You have successfully applied the theme!", "OK")->show();
+                    }
                     this->onClose(nullptr);
                 } else {
-                    FLAlertLayer::create("Ошибка", "Сервер отказал в смене темы.", "OK")->show();
+                    if (Mod::get()->getSettingValue<std::string>("language") == "Русский") {
+                        FLAlertLayer::create("Ошибка", "Сервер отказал в смене темы.", "ОК")->show();
+                    } else {
+                        FLAlertLayer::create("Error", "Server refused to change theme.", "OK")->show();
+                    }
                 }
             } else {
-                FLAlertLayer::create("Ошибка", "Невозможно подключиться к серверу.", "OK")->show();
+                if (Mod::get()->getSettingValue<std::string>("language") == "Русский") {
+                    FLAlertLayer::create("Ошибка", "Невозможно подключиться к серверу.", "ОК")->show();
+                } else {
+                    FLAlertLayer::create("Error", "Unable to connect to server.", "OK")->show();
+                }
             }
         }
     );

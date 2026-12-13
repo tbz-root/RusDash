@@ -16,7 +16,7 @@
     "browse.title.mylevels": "Мои уровни",
     "browse.title.myonlinelevels": "Мои онлайн-уровни",
     "browse.title.mappacks": "Мап-паки",
-    "comments.load-comments": "Загрузить комменты",
+    "comments.load-comments": "Загрузить комментарии",
     "levelpage.normal-mode-label": "Обычный режим",
     "levelpage.practice-mode-label": "Режим тренировки",
     "levelpreview.verifed": "Проверенный",
@@ -33,7 +33,10 @@
     "settings.menumusic.label": "Фоновая\nМузыка",
     "settings.account.button": "Аккаунт",
     "settings.htp.button": "Как играть",
-    "settings.options.button": "Параметры",
+    "settings.options.button": {
+        "text": "Параметры",
+        "maxWidth": 125
+    },
     "settings.graphics.button": "Графика",
     "settings.rate.button": "Оценить",
     "settings.parent.button": "Родитель",
@@ -63,7 +66,8 @@
     "settings.account.accounthelp.alert.unbtn": "Выйти",
     "open": "Открыть",
     "support": "Поддержка",
-    "ldm": "Оптимизация",
+    "ldm1": "Оптимизация",
+    "ldm2": "Оптимизация",
     "privacy": "Конфиденциальность",
     "links": "Ссылки",
     "contact": "Контакт",
@@ -149,7 +153,6 @@
     "updated": "Уровень обновлён.",
     "levels": "Уровни",
     "levels.info": "Уровень даёт <cy>звёзды</c>, если он рейтнут. Для\nнерейтнутых уровней сложность ставит\nкомьюнити голосами на странице уровня. Точно\nтак же устанавливаются и <cr>демон-сложности</c>.\nНики <cs>золотого</c> цвета у зарегистрированных и <cg>зелёные</c>\nу анонимных игроков. Название песни <cb>синее</c>, если\nона официальная, и <cp>фиолетовое</c>, если кастомная.",
-    "mappacks": "Мап-паки",
     "mappacks.info": "<cg>Мап-паки</c> - это коллекции уровней\nодинаковой сложности. Когда проходите,\nони выдают <cy>звёзды</c> и <cs>золотые монеты</c>.",
     "view": "Смотреть",
     "tta": "<cg>Всего попыток</c>:",
@@ -162,7 +165,10 @@
     "toof": "%d до %d из %d",
     "top100": "Топ 100",
     "top100.leaderboard.info": "<cg>Топ 100</c> лидерборды показывают игроков с\nнаибольшими <cy>Звёздами</c>. Должны быть <cb>одобрены</c>\n<cl>Лидерборд Модераторами</c>, чтобы отобразиться\nздесь, доказав легитивность своих прогрессов.",
-    "info": "Инфо",
+    "featured.info.alert.info": {
+        "text": "Инфо",
+        "maxWidth": 50
+    },
     "friends": "Друзья",
     "friends.leaderboard.info": "Лидерборд <cg>Друзья</c> показывает твоих друзей,\nсортируя их по <cy>Звёздам</c>.",
     "global": "Глобальный",
@@ -236,5 +242,88 @@
     "folder.set.title": "Назвать Папку",
     "browse.title.mylists": "Мои Листы",
     "lists.create.info": "Нажми <cg>New</c> чтобы создать лист!",
-    "gtp": "Открыть Страницу"
+    "gtp": "Открыть Страницу",
+    "mvo.title": {
+        "text": "Дополнительные Настройки Графики",
+        "maxWidth": 300
+    },
+    "mvo.vsync": {
+        "text": "Вертикальная Синхронизация",
+        "maxWidth": 100
+    },
+    "mvo.smoothfix": "Сглаживание",
+    "mvo.showfps": {
+        "text": "Показывать FPS",
+        "maxWidth": 125
+    },
+    "mvo.unlockfps": {
+        "text": "Разблокировать FPS",
+        "maxWidth": 110
+    },
+    "rewards.open": "Открыть",
+    "li.by": "От ",
+    "levelcell.by": "От ",
+    "comments.by": "От ",
+    "sup.no_rated_levels": "Нету оценённых уровней",
+    "nof": "%d из %d",
+    "news.openlink.alert.mtitle": "Открыть Ссылку",
+    "news.openlink.alert.mdesc": "Открыть <cy>%s</c> в вашем браузере?",
+    "news.openyt.alert.mtitle": "Открыть YouTube",
+    "news.openyt.alert.mdesc": "Посмотреть это видео на <cy>YouTube</c>?",
+    "li.playnosong.alert.mtitle": "Нет музыки",
+    "li.playnosong.alert.mdesc": "Этот уровень использует <cl>кастомную песню</c> которая не была <cg>скачана</c>.\nВы хотите поиграть без музыки?\n<cy>Скачайте её с помощью панели ниже</c>",
+    "li.playnosong.alert.play": {
+        "text": "Играть",
+        "maxWidth": 60
+    },
+    "rqp.title": "Очередь Модерации",
+    "rqp.ftltq": "Не удалось загрузить очередь.",
+    "rqp.dropdown.all": "Все",
+    "rqp.dropdown.reports": "Жалобы",
+    "rqp.dropdown.flagged": {
+        "text": "Отмеченные",
+        "maxWidth": 75
+    },
+    "comments.no-comments": "Нету комментариев",
+    "total_friends": "Всего друзей: %d",
+    "editorpause.resume": "Продолжить",
+    "editorpause.save_and_play": {
+        "text": "Сохранить и Играть",
+        "maxWidth": 175
+    },
+    "editorpause.save_and_exit": {
+        "text": "Сохранить и Выйти",
+        "maxWidth": 175
+    },
+    "msp.settings_for": "Настройки для %s",
+    "account.settings.title": "Настройки Аккаунта",
+    "account.settings.dm": {
+        "text": "Прямые сообщения:",
+        "x": -5
+    },
+    "account.settings.fr": "Заявки в друзья:",
+    "account.settings.gi": {
+        "text": "Приглашение в группы:",
+        "x": -20
+    },
+    "account.settings.scht": "Показать Историю Коментариев:",
+    "account.settings.option.all": "Все",
+    "account.settings.option.friends": "Друзья",
+    "account.settings.option.off": {
+        "text": "Выключить",
+        "maxWidth": 50
+    },
+    "account.settings.option.messages": "Сообщения",
+    "account.settings.option.on": {
+        "text": "Включить",
+        "maxWidth": 50
+    },
+    "account.settings.option.me": "Я",
+    "account.settings.sls": {
+        "text": "Настройка Социальных Сетей",
+        "maxWidth": 160
+    },
+    "lb.selected_levels.alert.mdesc": "Вы уверены что хотите <cr>удалить</c> %d выбранных <cg>уровней</c>?",
+    "pl.mel.alert.mtitle": "Редактировать Уровень",
+    "pl.mel.alert.mdesc": "Вы уверены что хотите <cg>открыть</c> редактор?\n<cr>(Только-Чтение)</c>"
 }

@@ -65,7 +65,7 @@ $on_mod(Loaded) {
     RusDashRPC::update("В главном меню", "Выбирает уровень");
 }
 
-class $modify(MyMenuLayer, MenuLayer) {
+class $modify(MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
         RusDashRPC::update("В главном меню", "Выбирает уровень");
@@ -73,7 +73,7 @@ class $modify(MyMenuLayer, MenuLayer) {
     }
 };
 
-class $modify(MyPlayLayer, PlayLayer) {
+class $modify(PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
 
@@ -89,7 +89,7 @@ class $modify(MyPlayLayer, PlayLayer) {
     }
 };
 
-class $modify(MyLevelEditorLayer, LevelEditorLayer) {
+class $modify(LevelEditorLayer) {
     bool init(GJGameLevel* level, bool noUI) {
         if (!LevelEditorLayer::init(level, noUI)) return false;
 
@@ -103,7 +103,7 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer) {
     }
 };
 
-class $modify(MyGJGarageLayer, GJGarageLayer) {
+class $modify(GJGarageLayer) {
     bool init() {
         if (!GJGarageLayer::init()) return false;
         RusDashRPC::update("В гараже", "Настраивает иконки", "garage_icon");
@@ -115,7 +115,7 @@ class $modify(MyGJGarageLayer, GJGarageLayer) {
     }
 };
 
-class $modify(MyAppDelegate, AppDelegate) {
+class $modify(AppDelegate) {
     void applicationWillTerminate() {
         RusDashRPC::shutdown();
         AppDelegate::applicationWillTerminate();

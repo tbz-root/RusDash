@@ -5,10 +5,11 @@ bool isReload = false;
 void onRestart(CCObject* sender) {
     if (CCDirector::get()->getRunningScene()->getChildByID("restart-popup") || CCDirector::get()->getRunningScene()->getChildByID("reload-popup")) return;
     createQuickPopup(
-        "Restart Game",
-        "Are you sure you want to <cg>restart</c>?",
-        "Cancel", "Yes",
-        [](auto, bool btn2) {
+		Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Перезагрузить Игру" : "Restart Game",
+        Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Вы уверены, что хотите <cg>перезапуск</c>?" : "Are you sure you want to <cg>restart</c>?",
+		Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Отмена" : "Cancel",
+		Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Да" : "Yes",
+		[](auto, bool btn2) {
             if (btn2) {
                 game::restart(true);
             }
@@ -21,10 +22,11 @@ void onReload(CCObject* sender) {
     || CCDirector::get()->getRunningScene()->getChildByID("reload-popup")) return;
     isReload = true;
     createQuickPopup(
-        "Reload Textures",
-        "Are you sure you want to <cj>reload textures</c>?",
-        "Cancel", "Yes",
-        [](auto, bool btn2) {
+		Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Перезагрузить Текстуры" : "Reload Textures",
+        Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Вы уверены, что хотите <cj>перезагрузить текстуры</c>?" : "Are you sure you want to <cj>reload textures</c>?",
+		Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Отмена" : "Cancel",
+		Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Да" : "Yes",
+		[](auto, bool btn2) {
             if (btn2) {
                 GameManager::get()->reloadAll(false, false, true);
             }

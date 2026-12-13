@@ -28,12 +28,13 @@ static void forceToTop(CCNode* item) {
 }
 
 static void hideListToggles(CCNode* item) {
-    if (auto* pin = typeinfo_cast<CCMenuItem*>(item->querySelector("pin-toggler"))) {
+    if (auto* pin = typeinfo_cast<Button*>(item->querySelector("pin-toggler"))) {
         pin->setVisible(false);
         pin->setScale(0.f);
         pin->setEnabled(false);
     }
-    if (auto* enable = typeinfo_cast<CCMenuItem*>(item->querySelector("enable-toggler"))) {
+
+    if (auto* enable = typeinfo_cast<Button*>(item->querySelector("enable-toggler"))) {
         enable->setVisible(false);
         enable->setScale(0.f);
         enable->setEnabled(false);
