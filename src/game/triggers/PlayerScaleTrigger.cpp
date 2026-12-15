@@ -1,8 +1,8 @@
 using namespace geode::prelude;
 
 #include <Geode/Geode.hpp>
-#include "../../../include/main.hpp"
-#include "../../../include/impl.hpp"
+#include <main.hpp>
+#include <impl.hpp>
 #include "../../nodes/TargetGroupInput.hpp"
 #include "../../nodes/TriggerTemplatePopup.hpp"
 constexpr int PROP_DATA = 228;

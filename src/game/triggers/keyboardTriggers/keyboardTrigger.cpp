@@ -1,6 +1,6 @@
 #include <Geode/binding/ButtonSprite.hpp>
-#include "../../../../include/main.hpp"
-#include "../../../../include/impl.hpp"
+#include <main.hpp>
+#include <impl.hpp>
 #include "keyboardTriggerShared.hpp"
 #include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/ui/TextInput.hpp>

@@ -2,8 +2,8 @@ using namespace geode::prelude;
 
 #include <Geode/Geode.hpp>
 #include <Geode/ui/GeodeUI.hpp>
-#include "../../../include/main.hpp"
-#include "../../../include/impl.hpp"
+#include <main.hpp>
+#include <impl.hpp>
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/binding/SetupCollisionStateTriggerPopup.hpp>
 #include <Geode/binding/LevelEditorLayer.hpp>

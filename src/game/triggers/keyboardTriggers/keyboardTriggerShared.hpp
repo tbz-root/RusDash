@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
-#include "../../../../include/main.hpp"
+#include <main.hpp>
 #include <unordered_set>
 #include <vector>
 #include <algorithm>
