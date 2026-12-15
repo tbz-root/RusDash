@@ -3,8 +3,6 @@ using namespace geode::prelude;
 #include <Geode/modify/CCTextInputNode.hpp>
 class $modify(CCTextInputNode) {
     void applyExtraChars() {
-        if (getID() != "search-bar" && getID() != "level-name-input") return;
-
         if (this->m_allowedChars.find("а") != std::string::npos ||
             this->m_allowedChars.find("á") != std::string::npos) {
             return;

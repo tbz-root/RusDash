@@ -11,7 +11,7 @@ class $modify(FMODAudioEngine) {
     }
 };
 
-/* #include "nodes/ButtonSprite.hpp"
+/* #include "nodes/DefaultButtonSprite.hpp"
 #include "hpp/MenuSongSettingsLayer.hpp"
 #include <Geode/modify/OptionsLayer.hpp>
 class $modify(MyOptionsLayer, OptionsLayer) {
@@ -22,7 +22,7 @@ class $modify(MyOptionsLayer, OptionsLayer) {
         m_mainLayer->getChildByID("options-menu")->getChildByID("help-button")->setZOrder(1);
 
         auto menuSongButton = CCMenuItemSpriteExtra::create(
-            custom::ButtonSprite::create("Menu Song", "goldFont.fnt", 94.f, 28.f, "GJ_button_01.png"),
+            DefaultButtonSprite::create("Menu Song", "goldFont.fnt", 94.f, 28.f, "GJ_button_01.png"),
             this,
             menu_selector(MyOptionsLayer::onMenuSongButton)
         );

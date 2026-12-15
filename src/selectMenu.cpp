@@ -97,7 +97,7 @@ void ThemePopup::fetchAvailableThemes() {
 
             float startY = m_mainLayer->getContentSize().height / 2 + 30.f;
             for (auto const& theme : themes) {
-                auto btnSprite = CCScale9Sprite::create("square02b_001.png", {0, 0, 80, 80});
+                auto btnSprite = NineSlice::create("square02_small.png");
                 if (!btnSprite) continue;
                 btnSprite->setContentSize({200.f, 28.f});
                 btnSprite->setColor({0, 0, 0});

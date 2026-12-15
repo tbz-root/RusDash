@@ -6,8 +6,8 @@ using namespace geode::prelude;
 #include <Geode/ui/Scrollbar.hpp>
 #include <Geode/ui/TextInput.hpp>
 #include <Geode/ui/ScrollLayer.hpp>
-#include "../../../include/main.hpp"
-#include "../../../include/impl.hpp"
+#include <main.hpp>
+#include <impl.hpp>
 #include <Geode/binding/ButtonSprite.hpp>
 #include "../../nodes/TriggerTemplatePopup.hpp"
 static std::string encodeBase64(std::vector<uint8_t> const& data) {

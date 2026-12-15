@@ -87,14 +87,6 @@
         "comments.no-comments": {
             "text": "No comments",
             "node": "no-comments"
-        },
-        "level.version.name": {
-            "text": "Version:",
-            "contains": true
-        },
-        "level.id.name": {
-            "text": "ID:",
-            "contains": true
         }
     },
     "LevelPage": {
@@ -928,5 +920,16 @@
         "account.settings.option.on": "On",
         "account.settings.option.me": "Me",
         "account.settings.sls": "Social Link Settings"
+    },
+    "level.version.name": {
+        "text": "Version:",
+        "contains": true,
+        "node": "version-label",
+        "layer": ["InfoLayer", "EditLevelLayer"]
+    },
+    "level.id.name": {
+        "text": "ID:",
+        "contains": true,
+        "layer": ["InfoLayer", "EditLevelLayer"]
     }
 }

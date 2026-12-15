@@ -29,9 +29,9 @@ using namespace geode::prelude;
 struct LocKeyEntry {
     std::string id;
     std::string originalText;
-    std::optional<std::string> nodeId;
+    std::vector<std::string> nodeIds;   // empty = no filter; match if node id is any of these
     std::optional<std::string> parentId;
-    std::optional<std::string> layer;
+    std::vector<std::string> layers;    // empty = no filter; match if under any of these
     std::optional<float> maxWidth;
     float minScale = 0.25f;
     bool contains = false;
@@ -610,6 +610,24 @@ static std::string locJsonString(matjson::Value const& v, char const* key) {
     return r ? *r : "";
 }
 
+static std::vector<std::string> locJsonStringOrArray(matjson::Value const& v, char const* key) {
+    std::vector<std::string> out;
+    if (!v.contains(key)) return out;
+    auto const& val = v[key];
+    if (val.isString()) {
+        if (auto s = val.asString()) {
+            if (!(*s).empty()) out.push_back(*s);
+        }
+    } else if (val.isArray()) {
+        for (auto const& item : val) {
+            if (auto s = item.asString()) {
+                if (!(*s).empty()) out.push_back(*s);
+            }
+        }
+    }
+    return out;
+}
+
 static std::optional<double> locJsonNumber(matjson::Value const& v, char const* key) {
     if (!v.contains(key)) return std::nullopt;
     auto r = v[key].asDouble();
@@ -633,18 +651,27 @@ static void locAddKeyEntry(
 ) {
     LocKeyEntry e;
     e.id = keyId;
-    e.layer = groupLayer;
+    if (groupLayer && !groupLayer->empty()) {
+        e.layers.push_back(*groupLayer);
+    }
 
     if (val.isString()) {
         e.originalText = val.asString().unwrapOr("");
     } else if (val.isObject()) {
         e.originalText = locJsonString(val, "text");
-        if (auto s = locJsonString(val, "node"); !s.empty()) e.nodeId = s;
-        if (auto s = locJsonString(val, "nodeId"); !s.empty()) e.nodeId = s;
+
+        auto nodes = locJsonStringOrArray(val, "node");
+        if (nodes.empty()) nodes = locJsonStringOrArray(val, "nodeId");
+        e.nodeIds = std::move(nodes);
+
         if (auto s = locJsonString(val, "parent"); !s.empty()) e.parentId = s;
         if (auto s = locJsonString(val, "parentId"); !s.empty()) e.parentId = s;
-        if (auto s = locJsonString(val, "layer"); !s.empty()) e.layer = s;
-        if (auto s = locJsonString(val, "layerName"); !s.empty()) e.layer = s;
+
+        auto layers = locJsonStringOrArray(val, "layer");
+        if (layers.empty()) layers = locJsonStringOrArray(val, "layerName");
+        for (auto& l : layers) {
+            e.layers.push_back(std::move(l));
+        }
 
         if (auto mw = locJsonNumber(val, "maxWidth")) e.maxWidth = static_cast<float>(*mw);
         else if (auto lw = locJsonNumber(val, "limitWidth")) e.maxWidth = static_cast<float>(*lw);
@@ -816,16 +843,34 @@ static bool locIsUnder(CCNode* node, std::string const& name) {
 }
 
 static bool locCheckNodeContext(LocKeyEntry const& e, CCNode* labelNode) {
-    if (e.nodeId) {
-        if (!labelNode || locNodeId(labelNode) != *e.nodeId) return false;
+    if (!e.nodeIds.empty()) {
+        if (!labelNode) return false;
+        auto id = locNodeId(labelNode);
+        bool matched = false;
+        for (auto const& nid : e.nodeIds) {
+            if (id == nid) {
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) return false;
     }
     if (e.parentId) {
         if (!labelNode) return false;
         auto parent = labelNode->getParent();
         if (!parent || locNodeId(parent) != *e.parentId) return false;
     }
-    if (e.layer) {
-        if (!labelNode || !locIsUnder(labelNode, *e.layer)) return false;
+    
+    if (!e.layers.empty()) {
+        if (!labelNode) return false;
+        bool matched = false;
+        for (auto const& layerName : e.layers) {
+            if (locIsUnder(labelNode, layerName)) {
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) return false;
     }
     return true;
 }
