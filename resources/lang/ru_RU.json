@@ -370,5 +370,5 @@
     "settings.account.help": "Помощь",
     "settings.account.register": "Регистрация",
     "settings.account.not-logged-in": "Вы не вошли в аккаунт",
-    "settings.account.not-logged-in.info": "Создайте аккаунт, чтобы сейвить\nи загружать прогресс из серверов"
+    "settings.account.not-logged-in.info": "Создайте аккаунт, чтобы сохранять\nи загружать прогресс из серверов"
 }
