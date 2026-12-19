@@ -219,6 +219,25 @@
         "settings.account.more": {
             "text": "More",
             "maxWidth": 95
+        },
+        "settings.account.login": {
+            "text": "Log in",
+            "maxWidth": 95
+        },
+        "settings.account.help": {
+            "text": "Help",
+            "maxWidth": 95
+        },
+        "settings.account.register": {
+            "text": "Register",
+            "maxWidth": 95
+        },
+        "settings.account.not-logged-in": {
+            "text": "Not logged in",
+            "maxWidth": 180
+        },
+        "settings.account.not-logged-in.info": {
+            "text": "Create an account to back up\nand load your data from the cloud"
         }
     },
     "AccountHelpLayer": {
@@ -931,5 +950,149 @@
         "text": "ID:",
         "contains": true,
         "layer": ["InfoLayer", "EditLevelLayer"]
+    },
+    "MoreSearchLayer": {
+        "ms.title": {
+            "text": "Advanced Options",
+            "node": "advanced-options-label"
+        },
+        "ms.uncompleted": {
+            "text": "Uncompleted",
+            "node": "uncompleted-filter-label"
+        },
+        "ms.completed": {
+            "text": "Completed",
+            "node": "completed-filter-label"
+        },
+        "ms.original": {
+            "text": "Original",
+            "node": "original-filter-label"
+        },
+        "ms.coins": {
+            "text": "Coins",
+            "node": "coins-filter-label"
+        },
+        "ms.2player": {
+            "text": "2-Player",
+            "node": "two-player-filter-label"
+        },
+        "ms.song": {
+            "text": "Song",
+            "node": "song-filter-label"
+        },
+        "ms.nostar": {
+            "text": "No Star",
+            "node": "no-star-filter-label"
+        },
+        "ms.epic": {
+            "text": "Epic",
+            "node": "epic-filter-label"
+        },
+        "ms.legendary": {
+            "text": "Legendary",
+            "node": "legendary-filter-label"
+        },
+        "ms.mythic": {
+            "text": "Mythic",
+            "node": "mythic-filter-label"
+        }
+    },
+    "ms.info.title": {
+        "text": "Search Info"
+    },
+    "ms.info": {
+        "text": "Custom Songs: To only show levels\nusing custom songs. Select Song and\nCustom but leave the textfield blank."
+    },
+    "an.title": {
+        "text": "Account Needed"
+    },
+    "an.comments.info": {
+        "text": "You need an account to post comments.\nYou can create one for free in the main menu."
+    },
+    "copied.popup": {
+        "text": "Copied to clipboard"
+    },
+    "RateStarsLayer": {
+        "rate.stars.title": {
+            "text": "Rate Stars"
+        }
+    },
+    "mtt.title": {
+        "text": "Move to Top"
+    },
+    "mtt.info": {
+        "text": "Move this level to the top of the levels\nlist?"
+    },
+    "mtb.title": {
+        "text": "Move to Bottom"
+    },
+    "mtb.info": {
+        "text": "Move this level to the bottom of the\nlevels list?"
+    },
+    "setIDPopup": {
+        "setid.title": {
+            "text": "Set Folder"
+        }
+    },
+    "setTextPopup": {
+        "settext.title": {
+            "text": "Folder Name"
+        }
+    },
+    "quests.collect.stars": {
+        "text": "Collect %d Stars/Moons."
+    },
+    "SongIngoLayer": {
+        "songinfo.songlinks": {
+            "text": "Song Links"
+        },
+        "songinfo.moreby": {
+            "text": "More By %s",
+            "contains": true
+        }
+    },
+    "FindBPMLayer": {
+        "findbpm.title": {
+            "text": "BPM Finder"
+        },
+        "findbpm.info": {
+            "text": "- Find the BPM of a song.\n- Tap to the beat.\n- Recording starts on first tap."
+        },
+        "findbpm.offset": {
+            "text": "Start Offset"
+        },
+        "findbpm.offset.placeholder": {
+            "text": "Seconds"
+        },
+        "findbpm.bpm": {
+            "text": "BPM: %d"
+        },
+        "findbpm.record.start": {
+            "text": "Record"
+        },
+        "findbpm.recording": {
+            "text": "●Recording●"
+        },
+        "findbpm.record.stop": {
+            "text": "Stop"
+        },
+        "findbpm.record.info": {
+            "text": "- Tap on the screen to the beat.\n- Tap on the stop button to finish."
+        }
+    },
+    "favorite.lists.title": {
+        "text": "Favorite Lists"
+    },
+    "favorite.lists.empty": {
+        "text": "You have not favorited\nany lists yet!"
+    },
+    "favorite.levels.title": {
+        "text": "Favorite Levels"
+    },
+    "favorite.levels.empty": {
+        "text": "Levels marked as Favorite will\nshow up here!"
+    },
+    "goto.folder": {
+        "text": "Go to Folder"
     }
 }

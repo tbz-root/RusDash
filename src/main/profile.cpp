@@ -191,7 +191,7 @@ class $modify(MyProfilePage, ProfilePage) {
 
         auto customProfiles = profileOriginalCard->getChildByID("background");
         if (customProfiles) {
-            std::string frameName = themeID + "_card.png";
+            std::string frameName = fmt::format("{}_card.png", themeID);
             std::string geodeFrameName = Mod::get()->expandSpriteName(frameName.c_str());
 
             auto newProfileBack = CCSprite::createWithSpriteFrameName(geodeFrameName.c_str());
