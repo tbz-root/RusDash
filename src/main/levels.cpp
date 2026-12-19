@@ -276,11 +276,11 @@ class $modify(LevelTools) {
 
 static std::string getAudioFileName(int id) {
         if (id == 17500) {
-            return (Mod::get()->getResourcesDir() / "UltimateDestruction.mp3").string();
+            return (Mod::get()->getResourcesDir() / fmt::format("{}.mp3", "UltimateDestruction")).string();
         }
 
         if (id == 17501) {
-            return (Mod::get()->getResourcesDir() / "Active.mp3").string();
+            return (Mod::get()->getResourcesDir() / fmt::format("{}.mp3", "Active")).string();
         }
 
         return LevelTools::getAudioFileName(id);
@@ -433,6 +433,10 @@ class $modify(LocalLevelManager) {
 class $modify(AchievementManager) {
     void addManualAchievements() {
         AchievementManager::addManualAchievements();
+        auto color88_name = fmt::format("color_{}_001.png", 88);
+        auto player486_name = fmt::format("player_{}_001.png", 486);
+        auto color55_name = fmt::format("color_{}_001.png", 55);
+        auto player487_name = fmt::format("player_{}_001.png", 487);
 
         #ifndef GEODE_IS_IOS
         this->addAchievement(
@@ -440,7 +444,7 @@ class $modify(AchievementManager) {
             "Ultimate Struction",
             "Complete 'Ultimate Destruction' in Practice mode",
             "Complete 'Ultimate Destruction' in Practice mode",
-            "color_88_001.png",
+            color88_name,
             0
         );
 
@@ -449,7 +453,7 @@ class $modify(AchievementManager) {
             "Ultimate Destruction",
             "Complete 'Ultimate Destruction' in Normal mode",
             "Complete 'Ultimate Destruction' in Normal mode",
-            "player_486_001.png",
+            player486_name,
             0
         );
 
@@ -458,7 +462,7 @@ class $modify(AchievementManager) {
             "Inactive",
             "Complete 'Active' in Practice mode",
             "Complete 'Active' in Practice mode",
-            "color_55_001.png",
+            color55_name,
             0
         );
 
@@ -467,7 +471,7 @@ class $modify(AchievementManager) {
             "Active",
             "Complete 'Active' in Normal mode",
             "Complete 'Active' in Normal mode",
-            "player_487_001.png",
+            player487_name,
             0
         );
 #endif

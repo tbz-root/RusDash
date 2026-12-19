@@ -586,9 +586,12 @@ static bool locIsRussian() {
 }
 
 static std::optional<matjson::Value> locLoadJson(std::string const& fileName) {
+    auto resDir = Mod::get()->getResourcesDir();
     std::vector<asp::fs::Path> candidates = {
-        asp::fs::Path(R"(C:\Users\Tima7\Documents\RusDash\resources\tabz.rusdash\lang)") / fileName,
-        Mod::get()->getResourcesDir() / "lang" / fileName,
+        resDir / "lang" / fileName,
+        resDir / fileName,
+        resDir / "tabz.rusdash" / "lang" / fileName,
+        resDir / "tabz.rusdash" / fileName,
     };
 
     for (auto const& path : candidates) {
@@ -598,9 +601,11 @@ static std::optional<matjson::Value> locLoadJson(std::string const& fileName) {
             log::warn("Failed to parse {}: {}", path.string(), res.unwrapErr());
             continue;
         }
+        log::info("Loaded localization JSON: {}", path.string());
         return *res;
     }
 
+    log::warn("Localization JSON not found: {} (resDir={})", fileName, resDir.string());
     return std::nullopt;
 }
 
