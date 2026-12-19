@@ -31,13 +31,6 @@
 			"type": "bool",
 			"default": false
 		},
-		"language": {
-			"name": "Language",
-			"description": "Russian yayyy",
-			"type":"string",
-			"one-of": ["English", "Русский"],
-			"default": "Русский"
-		},
 		"winter-snow": {
 			"name": "Winter snow",
 			"description": "Snow if your month 12, 01, 02",

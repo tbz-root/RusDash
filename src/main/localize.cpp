@@ -581,8 +581,7 @@ static std::optional<std::string> locTryMatchTemplate(
 // --- JSON Loading & Parsing ---
 
 static bool locIsRussian() {
-    auto lang = Mod::get()->getSettingValue<std::string>("language");
-    return lang.find("Русский") != std::string::npos || lang == "ru_RU";
+    return true;
 }
 
 static std::optional<matjson::Value> locLoadJson(std::string const& fileName) {
