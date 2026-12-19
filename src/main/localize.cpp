@@ -258,7 +258,6 @@ static void locApplyBMFontColors(CCLabelBMFont* bm, std::vector<LocColorSpan> co
 static void locApplyMultilineContainerColors(CCNode* container, std::string const& rawText) {
     if (!container) return;
 
-    // 1. Полная зачистка всех старых цветов перед раскраской
     locForceWhiteNodes(container);
 
     auto [cleanText, spans] = locParseColorTags(rawText);
@@ -864,7 +863,7 @@ static bool locCheckNodeContext(LocKeyEntry const& e, CCNode* labelNode) {
         auto parent = labelNode->getParent();
         if (!parent || locNodeId(parent) != *e.parentId) return false;
     }
-    
+
     if (!e.layers.empty()) {
         if (!labelNode) return false;
         bool matched = false;
@@ -926,7 +925,6 @@ static std::optional<LocMatchResult> locFind(CCNode* labelNode, std::string cons
 
     std::string strippedCurrent = locStripTags(currentText);
 
-    // 1. Exact lookup (with and without tags)
     auto tryExact = [&](std::string const& query) -> std::optional<LocMatchResult> {
         auto it = g_locExactIndex.find(query);
         if (it == g_locExactIndex.end()) return std::nullopt;
@@ -951,7 +949,6 @@ static std::optional<LocMatchResult> locFind(CCNode* labelNode, std::string cons
         if (auto res = tryExact(strippedCurrent)) return res;
     }
 
-    // 2. Placeholder template matching (%d, %s, %f...)
     for (auto const& e : g_locKeys) {
         if (!e.hasPlaceholders || e.contains) continue;
         if (!locCheckNodeContext(e, labelNode)) continue;
@@ -970,7 +967,6 @@ static std::optional<LocMatchResult> locFind(CCNode* labelNode, std::string cons
         }
     }
 
-    // 3. Substring matching ("contains": true)
     std::string workingText = currentText;
     bool anyReplaced = false;
     LocKeyEntry const* lastMatchedEntry = nullptr;
@@ -1097,7 +1093,7 @@ static bool locIsTextInputLabel(CCNode* labelNode, CCTextInputNode** outInput = 
             isLabel = true;
         }
     }
-    
+
     if (!isLabel) {
         if (typeinfo_cast<CCLabelBMFont*>(labelNode) || typeinfo_cast<CCLabelTTF*>(labelNode)) {
             isLabel = true;
@@ -1184,7 +1180,7 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
         return;
     }
 
-        if (auto mbf = typeinfo_cast<MultilineBitmapFont*>(node)) {
+    if (auto mbf = typeinfo_cast<MultilineBitmapFont*>(node)) {
         auto [cleanText, spans] = locParseColorTags(res.text);
         locForceWhiteNodes(mbf);
 
@@ -1200,7 +1196,7 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
             CCPoint anchor = mbf->getAnchorPoint();
 
             mbf->removeAllChildrenWithCleanup(true);
-    #if defined(GEODE_IS_IOS)
+#if defined(GEODE_IS_IOS)
             std::vector<std::string> newLines;
             size_t startPos = 0;
             while (true) {
@@ -1241,12 +1237,12 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
                 createdLines[i]->setPosition({ posX, posY });
                 mbf->addChild(createdLines[i]);
             }
-    #else
+#else
             mbf->initWithFont(
                 fnt.c_str(), cleanText, scale, width > 0.f ? width : 300.f,
                 anchor, 0, true, false, 0, 0.f
             );
-    #endif
+#endif
             state.appliedText = cleanText;
         }
         state.rawText = res.text;
@@ -1272,21 +1268,6 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
         if (locIsTextInputLabel(bm, &inputNode) && inputNode) {
             inputNode->m_caption = cleanText;
             state.rawText = res.text;
-
-            bool showingPlaceholder = inputNode->getString().empty();
-            if (showingPlaceholder) {
-                if (state.appliedText != cleanText) {
-                    g_locInHook = true;
-                    bm->setString(cleanText.c_str());
-                    g_locInHook = false;
-                    state.appliedText = cleanText;
-                }
-                inputNode->refreshLabel();
-                if (!state.placeholderStyled) {
-                    locApplyPlaceholderColor(bm);
-                    state.placeholderStyled = true;
-                }
-            }
             locApplyTransform(bm, res, state);
             return;
         }
@@ -1312,21 +1293,6 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
         if (locIsTextInputLabel(ttf, &inputNode) && inputNode) {
             inputNode->m_caption = cleanText;
             state.rawText = res.text;
-
-            bool showingPlaceholder = inputNode->getString().empty();
-            if (showingPlaceholder) {
-                if (state.appliedText != cleanText) {
-                    g_locInHook = true;
-                    ttf->setString(cleanText.c_str());
-                    g_locInHook = false;
-                    state.appliedText = cleanText;
-                }
-                inputNode->refreshLabel();
-                if (!state.placeholderStyled) {
-                    locApplyPlaceholderColor(ttf);
-                    state.placeholderStyled = true;
-                }
-            }
             locApplyTransform(ttf, res, state);
             return;
         }
@@ -1349,6 +1315,10 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
 
 static void locRecursive(CCNode* node) {
     if (!node || !g_locEnabled) return;
+
+    if (typeinfo_cast<CCTextInputNode*>(node)) {
+        return;
+    }
 
     if (auto ta = typeinfo_cast<TextArea*>(node)) {
         if (auto found = locFindForMultilineContainer(ta, ta->m_label)) {
@@ -1504,7 +1474,7 @@ class $modify(CCLabelBMFont) {
             return false;
         }
         if (g_locEnabled && !g_locInHook && str) {
-            if (!locIsUnder(this, "TextArea") && !locIsUnder(this, "MultilineBitmapFont")) {
+            if (!locIsUnder(this, "TextArea") && !locIsUnder(this, "MultilineBitmapFont") && !locFindParentTextInput(this)) {
                 if (auto found = locFind(this, str)) {
                     locApply(this, *found);
                 }
@@ -1526,29 +1496,6 @@ class $modify(CCLabelBMFont) {
 
         CCTextInputNode* inputNode = nullptr;
         if (locIsTextInputLabel(this, &inputNode) && inputNode) {
-            std::string incoming(newString);
-            auto& st = g_locNodeStates[this];
-            if (st.appliedText == incoming) {
-                CCLabelBMFont::setString(newString, needUpdateLabel);
-                return;
-            }
-            if (auto found = locFind(this, incoming)) {
-                auto [cleanText, spans] = locParseColorTags(found->text);
-                inputNode->m_caption = cleanText;
-                st.rawText = found->text;
-                if (inputNode->getString().empty()) {
-                    CCLabelBMFont::setString(cleanText.c_str(), needUpdateLabel);
-                    st.appliedText = cleanText;
-                    inputNode->refreshLabel();
-                    if (!st.placeholderStyled) {
-                        locApplyPlaceholderColor(this);
-                        st.placeholderStyled = true;
-                    }
-                } else {
-                    CCLabelBMFont::setString(newString, needUpdateLabel);
-                }
-                return;
-            }
             CCLabelBMFont::setString(newString, needUpdateLabel);
             return;
         }
@@ -1579,30 +1526,6 @@ class $modify(CCLabelTTF) {
 
         CCTextInputNode* inputNode = nullptr;
         if (locIsTextInputLabel(this, &inputNode) && inputNode) {
-            std::string incoming(newString);
-            auto& st = g_locNodeStates[this];
-            if (st.appliedText == incoming) {
-                CCLabelTTF::setString(newString);
-                return;
-            }
-            if (auto found = locFind(this, incoming)) {
-                auto [cleanText, spans] = locParseColorTags(found->text);
-                inputNode->m_caption = cleanText;
-                st.rawText = found->text;
-                if (inputNode->getString().empty()) {
-                    CCLabelTTF::setString(cleanText.c_str());
-                    st.appliedText = cleanText;
-                    inputNode->refreshLabel();
-                    if (!st.placeholderStyled) {
-                        locApplyPlaceholderColor(this);
-                        st.placeholderStyled = true;
-                    }
-                } else {
-                    CCLabelTTF::setString(newString);
-                }
-                return;
-            }
-
             CCLabelTTF::setString(newString);
             return;
         }
@@ -1632,27 +1555,7 @@ class $modify(LocTextInputNode, CCTextInputNode) {
                 bool ok = CCTextInputNode::init(width, height, cleanText.c_str(), thonburi, maxCharCount, font);
                 if (ok) {
                     this->m_caption = cleanText;
-                    this->setString("");
-                    this->refreshLabel();
-
-                    if (this->m_textField) {
-                        auto& st = g_locNodeStates[this->m_textField];
-                        st.appliedText = cleanText;
-                        if (!st.placeholderStyled) {
-                            locApplyPlaceholderColor(this->m_textField);
-                            st.placeholderStyled = true;
-                        }
-                    }
-                    if (auto textLabel = this->getTextLabel()) {
-                        auto& st = g_locNodeStates[textLabel];
-                        st.appliedText = cleanText;
-                        if (!st.placeholderStyled) {
-                            locApplyPlaceholderColor(textLabel);
-                            st.placeholderStyled = true;
-                        }
-                    }
                 }
-
                 return ok;
             }
         }

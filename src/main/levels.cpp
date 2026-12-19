@@ -28,7 +28,7 @@ static std::unordered_map<int, LevelData> loadLevels() {
         }
         std::string currentHash = configHasher.finish().toString();
 
-        std::string expectedHash = "0939d4040dc7a18861865a035c23c92a8da1ca16b51d1f3e02c1df8e9911438c";
+        std::string expectedHash = "21418410bf455544f829c8c5ef1ae8232e650ce8f26c5b3dde680834212c5668";
 
         if (currentHash != expectedHash) {
             return levels;
@@ -201,7 +201,7 @@ static bool verifyCustomLevel(int levelID) {
         return false;
     }
 
-    auto file = Mod::get()->getResourcesDir() / "levels" / fmt::format("{}.txt", levelID);
+    auto file = Mod::get()->getResourcesDir() / fmt::format("{}.txt", levelID);
 
     std::ifstream stream(file.string(), std::ios::binary);
 

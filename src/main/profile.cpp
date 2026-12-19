@@ -11,7 +11,7 @@ using namespace geode::prelude;
 using namespace dasshu::badgified;
 
 static std::unordered_map<int, std::vector<std::string>> s_userBadgesCache;
-static std::unordered_set<int> s_pendingRequests;
+static std::unordered_map<int, std::vector<std::function<void()>>> s_pendingCallbacks;
 static std::unordered_map<int, TaskHolder<web::WebResponse>> s_globalTasks;
 static TaskHolder<web::WebResponse> s_themeTask;
 static std::unordered_map<int, std::string> s_userThemeCache;
@@ -22,11 +22,12 @@ void fetchBadgesForUser(int accountID, std::function<void()> onComplete) {
         return;
     }
 
-    if (s_pendingRequests.count(accountID)) {
+    if (s_pendingCallbacks.count(accountID)) {
+        s_pendingCallbacks[accountID].push_back(onComplete);
         return;
     }
 
-    s_pendingRequests.insert(accountID);
+    s_pendingCallbacks[accountID] = {onComplete};
 
     std::string reqBody = "accountID=" + std::to_string(accountID);
 
@@ -38,20 +39,21 @@ void fetchBadgesForUser(int accountID, std::function<void()> onComplete) {
 
     s_globalTasks[accountID].spawn(
         req.post(url),
-        [accountID, onComplete](web::WebResponse res) {
-            s_pendingRequests.erase(accountID);
+        [accountID](web::WebResponse res) {
+            auto callbacks = std::move(s_pendingCallbacks[accountID]);
+            s_pendingCallbacks.erase(accountID);
             s_globalTasks.erase(accountID);
 
             if (!res.ok()) {
                 s_userBadgesCache[accountID] = {};
-                onComplete();
+                for (auto const& cb : callbacks) cb();
                 return;
             }
 
             auto jsonResult = res.json();
             if (!jsonResult) {
                 s_userBadgesCache[accountID] = {};
-                onComplete();
+                for (auto const& cb : callbacks) cb();
                 return;
             }
 
@@ -67,7 +69,7 @@ void fetchBadgesForUser(int accountID, std::function<void()> onComplete) {
             }
 
             s_userBadgesCache[accountID] = userBadges;
-            onComplete();
+            for (auto const& cb : callbacks) cb();
         }
     );
 }
@@ -83,6 +85,7 @@ void handleBadgeCheck(const Badge &badge, const std::string &badgeID, const std:
         if (std::find(badges.begin(), badges.end(), badgeID) != badges.end()) {
             showBadge(badge, CCSprite::create(spriteName.c_str()));
         }
+        return;
     }
 
     fetchBadgesForUser(accountID, [badge, badgeID, spriteName]() {
@@ -114,7 +117,7 @@ class $modify(MyProfilePage, ProfilePage) {
         void onUpdate(CCObject* sender) {
             if (m_score) {
             s_userBadgesCache.erase(m_score->m_accountID);
-            s_pendingRequests.erase(m_score->m_accountID);
+            s_pendingCallbacks.erase(m_score->m_accountID);
             s_userThemeCache.erase(m_score->m_accountID);
 
             int accId = m_score->m_accountID;
@@ -128,7 +131,7 @@ class $modify(MyProfilePage, ProfilePage) {
         void loadPageFromUserInfo(GJUserScore* score) {
             if (m_score) {
             s_userBadgesCache.erase(m_score->m_accountID);
-            s_pendingRequests.erase(m_score->m_accountID);
+            s_pendingCallbacks.erase(m_score->m_accountID);
             s_userThemeCache.erase(m_score->m_accountID);
 
             int accId = m_score->m_accountID;
@@ -209,7 +212,7 @@ class $modify(MyProfilePage, ProfilePage) {
 
             for (auto child : cocos::CCArrayExt<CCNode *>(container->getChildren())) {
                 if (auto button = dynamic_cast<CCMenuItemSpriteExtra *>(child)) {
-                    if (menuName == "main" && button->getID() == "copy-username-button" || button->getID() == "follow-button" || button->getID() == "info-button")
+                    if (menuName == "main" && (button->getID() == "copy-username-button" || button->getID() == "follow-button" || button->getID() == "info-button"))
                         continue;
 
                     std::string frameName = themeID + "_" + button->getID() + ".png";
