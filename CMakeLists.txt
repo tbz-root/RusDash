@@ -35,3 +35,13 @@ if(NOT ANDROID AND NOT IOS)
     target_link_libraries(${PROJECT_NAME} discord-rpc)
     target_include_directories(${PROJECT_NAME} PRIVATE "${discord-presence_SOURCE_DIR}/include")
 endif()
+
+if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+    target_compile_definitions(${PROJECT_NAME} PRIVATE BDEBUG)
+elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
+    target_compile_definitions(${PROJECT_NAME} PRIVATE BRELEASE)
+endif()
+
+if(WIN32)
+    target_link_libraries(${PROJECT_NAME} dwmapi)
+endif()

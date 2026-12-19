@@ -6,6 +6,9 @@ on:
 #    branches:
 #      - "**"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
@@ -36,6 +39,83 @@ jobs:
     needs: ['build']
 
     steps:
+      - uses: actions/checkout@v7
+
       - uses: geode-sdk/build-geode-mod-docker/merge@v1
+        id: merge
         with:
           upload: true
+
+      - name: Read version from mod.json
+        id: version
+        run: |
+          VERSION=$(jq -r '.version' mod.json)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Mod version: $VERSION"
+
+          # Pre-release if version contains -beta. or -alpha.
+          if [[ "$VERSION" =~ -beta\.|-alpha\. ]]; then
+            echo "prerelease=true" >> $GITHUB_OUTPUT
+            echo "Publishing as pre-release"
+          else
+            echo "prerelease=false" >> $GITHUB_OUTPUT
+            echo "Publishing as release"
+          fi
+
+      - name: Extract changelog for version
+        id: changelog
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          CHANGELOG_FILE="changelog.md"
+
+          # Always create the body file (empty if no section found)
+          : > /tmp/release_body.md
+
+          if [ ! -f "$CHANGELOG_FILE" ]; then
+            echo "No changelog.md found — release will have empty description"
+            exit 0
+          fi
+
+          # Extract text under the heading that contains the version (until next heading)
+          BODY=$(awk -v ver="$VERSION" '
+            BEGIN { found=0 }
+            /^#{1,6}[ \t]+/ {
+              if (found) { exit }
+              if ($0 ~ ver) { found=1; next }
+            }
+            found { print }
+          ' "$CHANGELOG_FILE" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+
+          if [ -z "$BODY" ]; then
+            echo "No changelog section found for version $VERSION (or it is empty) — release will have empty description"
+          else
+            echo "$BODY" > /tmp/release_body.md
+            echo "Found changelog for $VERSION"
+          fi
+
+      - name: Check if release already exists
+        id: check_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          if gh release view "$VERSION" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "Release with tag/name '$VERSION' already exists — skipping release creation"
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "No existing release for '$VERSION' — will create"
+          fi
+
+      - name: Create GitHub Release
+        if: steps.check_release.outputs.exists != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          name: ${{ steps.version.outputs.version }}
+          body_path: /tmp/release_body.md
+          prerelease: ${{ steps.version.outputs.prerelease }}
+          files: ${{ steps.merge.outputs.build-output }}/*.geode
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

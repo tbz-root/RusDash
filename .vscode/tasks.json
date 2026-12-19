@@ -1,0 +1,53 @@
+
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Debug",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Debug: Build",
+                "Debug: Run"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Release",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Release: Build",
+                "Release: Run"
+            ],
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Debug: Build",
+            "type": "shell",
+            "command": "geode build --ninja --config RelWithDebInfo",
+            "problemMatcher": []
+        },
+        {
+            "label": "Release: Build",
+            "type": "shell",
+            "command": "geode build --ninja --config Release",
+            "problemMatcher": []
+        },
+        {
+            "label": "Debug: Run",
+            "type": "shell",
+            "command": "geode run",
+            "problemMatcher": []
+        },
+        {
+            "label": "Release: Run",
+            "type": "shell",
+            "command": "geode run",
+            "problemMatcher": []
+        }
+    ]
+}
