@@ -931,5 +931,8 @@
         "text": "ID:",
         "contains": true,
         "layer": ["InfoLayer", "EditLevelLayer"]
+    },
+    "CommentCell": {
+        "profile.cmdxsus.comment": "This is the only account comment that gets translated depending on your selected language."
     }
 }
