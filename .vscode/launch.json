@@ -5,7 +5,7 @@
             "name": "Debug",
             "type": "cppvsdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/GeometryDash.exe",
+            "program": "${workspaceFolder}/RusDash.exe",
             "preLaunchTask": "Debug",
             "cwd": "${workspaceFolder}",
             "stopAtEntry": false
@@ -14,7 +14,7 @@
             "name": "Release",
             "type": "cppvsdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/GeometryDash.exe",
+            "program": "${workspaceFolder}/RusDash.exe",
             "preLaunchTask": "Release",
             "cwd": "${workspaceFolder}",
             "stopAtEntry": false
