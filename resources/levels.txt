@@ -166,6 +166,5 @@ m_stars = 5
 m_requiredCoins = 0
 m_audioTrack = 17501
 
-
 [Config]
 levels = 24
