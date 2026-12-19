@@ -1,5 +1,6 @@
 using namespace geode::prelude;
 
+#if !defined(GEODE_IS_IOS)
 #include <Geode/modify/VideoOptionsLayer.hpp>
 class $modify(VideoOptionsLayer) {
     bool init() {
@@ -53,3 +54,4 @@ class $modify(GameManager) {
         }
     }
 };
+#endif
