@@ -389,6 +389,7 @@ class $modify(LevelSelectLayer) {
         return true;
     }
 
+    #if !defined(GEODE_IS_IOS)
     ccColor3B colorForPage(int page) {
         switch (page) {
             case 22:
@@ -406,6 +407,7 @@ class $modify(LevelSelectLayer) {
 
         return LevelSelectLayer::colorForPage(page);
     }
+    #endif
 };
 
 #include <Geode/modify/LocalLevelManager.hpp>
