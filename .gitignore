@@ -110,3 +110,4 @@ Testing/
 >>>>>>> 5bdd4a550f5b16b15359042a181fbd657d271313
 
 # RusDash
+resources/levels/*.txt
