@@ -24,12 +24,6 @@
 		}
 	},
 	"settings": {
-		"enable-mirror": {
-			"name": "Built-in VPN",
-			"description": "When enabled, all requests is proxing by rustps.online, when disabled, they will be proxied by www.rustps.online!",
-			"type": "bool",
-			"default": false
-		},
 		"winter-snow": {
 			"name": "Winter snow",
 			"description": "Snow if your month 12, 01, 02",
@@ -81,6 +75,7 @@
 			"resources/Active.mp3",
 			"resources/UltimateDestruction.mp3",
 			"resources/lang/*.json",
+			"resources/lang/buttons/*",
 			"resources/levels/*.txt",
 			"resources/tabz.rusdash/resources/*.png",
 			"resources/tabz.rusdash/resources/*.fnt",

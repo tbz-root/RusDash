@@ -4,7 +4,7 @@ using namespace geode::prelude;
 #include <Geode/utils/web.hpp>
 #include <Geode/loader/Event.hpp>
 #include <Geode/modify/ProfilePage.hpp>
-#include "../hpp/server.hpp"
+#include "../hpp/rd_net.hpp"
 #include <future>
 #include <dasshu.badgified/Badgified.hpp>
 
@@ -30,12 +30,12 @@ void fetchBadgesForUser(int accountID, std::function<void()> onComplete) {
     s_pendingCallbacks[accountID] = {onComplete};
 
     std::string reqBody = "accountID=" + std::to_string(accountID);
+    auto url = "https://www.rustps.online/database/getGJUserBadges22.php";
 
     auto req = web::WebRequest();
     req.bodyString(reqBody);
     req.timeout(asp::Duration::fromSecs(15));
-
-    auto url = Mod::get()->getSettingValue<bool>("enable-mirror") ? "https://rustps.online/database/getGJUserBadges22.php" : "https://www.rustps.online/database/getGJUserBadges22.php";
+    rd_net::signRequest(req, url, reqBody);
 
     s_globalTasks[accountID].spawn(
         req.post(url),
@@ -149,12 +149,13 @@ class $modify(MyProfilePage, ProfilePage) {
         }
 
         std::string body = "accountID=" + std::to_string(accountID);
+        auto url = "https://www.rustps.online/database/getGJProfileTheme22.php";
 
         auto req = web::WebRequest();
         req.bodyString(body);
         req.timeout(asp::Duration::fromSecs(15));
+        rd_net::signRequest(req, url, body);
 
-        auto url = Mod::get()->getSettingValue<bool>("enable-mirror") ? "https://rustps.online/database/getGJProfileTheme22.php" : "https://www.rustps.online/database/getGJProfileTheme22.php";
         m_fields->profileThemeTask.spawn(
             req.post(url),
             [this, accountID](web::WebResponse res) {
@@ -254,37 +255,32 @@ class $modify(MyProfilePage, ProfilePage) {
 
 $execute {
     registerBadge(
-        "example_badge"_spr, "Example Badge", "Description here",
+        "example_badge"_spr, "Название бейджа", "Описание бейджа будет отображаться здесь.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "example_badge", "example_badge.png"_spr); });
 
     registerBadge(
-        "a"_spr, "A Badge", "UHD version of the badge for testing of the resize function!",
-        [](const Badge &badge)
-        { handleBadgeCheck(badge, "a", "a_badge.png"_spr); });
-
-    registerBadge(
-        "coowner"_spr, "Co-Owner Badge", "The badge that dedicated for the RusDash Co-Owner(s)",
+        "coowner"_spr, "Со-владелец", "Этот бейдж выдаётся со-владельцу RusDash. На данный момент, со-владельцем RusDash является CMDxsus. Со-владельца сервера может выбрать только владелец.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "coowner", "coowner_badge.png"_spr); });
 
     registerBadge(
-        "owner"_spr, "Owner Badge", "The badge that dedicated for the RusDash Owner",
+        "owner"_spr, "Владелец", "Этот бейдж выдаётся владельцу RusDash. На данный момент, владельцем RusDash является Tabs.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "owner", "owner_badge.png"_spr); });
 
     registerBadge(
-        "creator"_spr, "Creator Badge", "The badge for very active creators. You can get it if your Creator Points Score is > 50!",
+        "creator"_spr, "Креатор", "Бейдж для активных креаторов. Вы можете получить его, если количество креатор поинтов на вашем аккаунте более или равно 50.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "creator", "creator01_badge.png"_spr); });
 
     registerBadge(
-        "creativness"_spr, "Creativness Badge", "The badge for the best Creators! You can get it if your Creator Points Score is > 100!",
+        "creativness"_spr, "Креативность", "Бейдж для очень активных креаторов. Вы можете получить его, если количество креатор поинтов на вашем аккаунте более или равно 100.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "creativness", "creator02_badge.png"_spr); });
 
     registerBadge(
-        "inviter"_spr, "Inviter Badge", "The badge for the inviters. Inviters is peoples that invites other active players to the RusDash! You can get it if you publish a popular video about RusDash or invite > 30 players to any RusDash social!",
+        "inviter"_spr, "Инвайтер", "Бейдж для тех, кто приглашает других активных игроков в RusDash! Вы можете получить его, если опубликуете популярное видео о RusDash или пригласите более 30 игроков в любую социальную сеть RusDash!",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "inviter", "inviter_badge.png"_spr); });
 
@@ -294,77 +290,57 @@ $execute {
         { handleBadgeCheck(badge, "neko", "neko_badge.png"_spr); });
 
     registerBadge(
-        "telegram"_spr, "Telegram Badge", "That badge is from secrets one! You can not get it by yourself.",
+        "telegram"_spr, "Телеграм", "Этот бейдж выдаётся тем, кто является активным админом и остаётся на своём посту более 1 месяца. Список админов постоянно меняется, поэтому этот бейдж может быть выдан только тем, кто является админом на данный момент, а может быть изъят у того, кто перестал им быть.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "telegram", "telegram01_badge.png"_spr); });
 
     registerBadge(
-        "trash"_spr, "Trash Badge", "That badge Tabz gives without any public reasons. Goog luck!",
+        "trash"_spr, "Мусорка", "Этот бейдж выдаётся по-приколу, по решению Tabs. Он не имеет никакого значения и не даёт никаких преимуществ.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "trash", "trash_badge.png"_spr); });
 
     registerBadge(
-        "grant"_spr, "Grant Moderator", "Submits rated levels to owner for fix its rate. He search levels which rate is wrong and submit it for fix. If creator of the wrong rated level dont fix level, the level got unrated, if the level fixed, the grant moderator submit the level to moderators for return its rate!",
-        [](const Badge &badge)
-        { handleBadgeCheck(badge, "grant", "grant01_badge.png"_spr); });
-
-    registerBadge(
-        "hunting"_spr, "Hunting Badge", "The badge is for those who are looking for something as much as possible.",
+        "hunting"_spr, "Охотник", "Бейдж для тех, кто стремится получить максимум.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "hunting", "neko05_badge.png"_spr); });
 
     registerBadge(
-        "luck"_spr, "Luck Badge", "With this badge, you definitely have some luck, unfortunately, with receiving it, I think you out of luck.",
+        "luck"_spr, "Удача", "С этим значком вам определённо сопутствует удача, но вот с его получением, боюсь, вам не повезло. Вы могли уже прочитать это или прочтёте где-то ещё.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "luck", "neko04_badge.png"_spr); });
 
     registerBadge(
-        "aluck"_spr, "A badge of luck?", "With this badge, you definitely have some luck, unfortunately, with receiving it, I think you out of luck. You may have already read it or will read it somewhere else.",
+        "aluck"_spr, "Везение?", "С этим значком вам определённо повезло, а вот с его получением — увы, не очень. Возможно, вы уже читали об этом или ещё где-нибудь прочтёте.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "aluck", "neko03_badge.png"_spr); });
 
     registerBadge(
-        "tiger"_spr, "Tiger Badge", "Is it definitely a tiger? Nah. Just an badge.",
+        "tiger"_spr, "Тигр", "Это действительно тигр? Не, просто бейдж.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "tiger", "neko02_badge.png"_spr); });
 
     registerBadge(
-        "bk"_spr, "...", "pizdec.",
-        [](const Badge &badge)
-        { handleBadgeCheck(badge, "bk", "bk01_badge.png"_spr); });
-
-    registerBadge(
-        "bk02"_spr, "...", "ni ebu che skazat.",
-        [](const Badge &badge)
-        { handleBadgeCheck(badge, "bk02", "bk02_badge.png"_spr); });
-
-    registerBadge(
-        "bk03"_spr, "...", "ebaaat...",
-        [](const Badge &badge)
-        { handleBadgeCheck(badge, "bk03", "bk03_badge.png"_spr); });
-
-    registerBadge(
-        "top01"_spr, "Top Grinder Badge", "The badge for the best star grinder!",
+        "top01"_spr, "Топ Гриндер", "Бейдж для лучшего гриндера звёзд в RusDash. Вы можете получить его, если количество звёзд на вашем аккаунте более или равно 1000.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "top01", "top01_badge.png"_spr); });
 
     registerBadge(
-        "YT01"_spr, "Youtuber Badge", "The badge for the RusDash youtuber. Must have > 500 subscribers on youtube and invite > 30 players by your videos!",
+        "YT01"_spr, "Ютубер", "Бейдж для ютубера в RusDash. Необходимо иметь более 500 подписчиков на YouTube и пригласить более 30 игроков через ваши видео!",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "YT01", "YT01_badge.png"_spr); });
 
     registerBadge(
-        "creator03"_spr, "Diamond Creator Badge", "The badge for the strong creator! Must have > 150 creator points.",
+        "creator03"_spr, "Алмазный Креатор", "Этот бейдж выдаётся одним из самых активных креаторов на RusDash. Необходимо получить более 150 очков создателя, чтобы завладеть им.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "creator03", "creator03_badge.png"_spr); });
 
     registerBadge(
-        "creator04"_spr, "Ruby Creator Badge", "The badge for really strong creator! Must have > 200 creator points!",
+        "creator04"_spr, "Рубиновый Креатор", "Бейдж для божественно сильного создателя! Необходимо иметь более 200 очков создателя, чтобы завладеть им. Этот бейдж сопровождается уникальным оформлением для вашего профиля, которое вы можете выбрать в настройках мода.",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "creator04", "creator04_badge.png"_spr); });
 
     registerBadge(
-        "tt01"_spr, "TickToker Badge", "The badge for the RusDash ticktoker. Must have > 1000 subscribers on tiktok and invite > 50 players by your videos!",
+        "tt01"_spr, "ТикТокер", "Бейдж для тиктокера в RusDash. Необходимо иметь более 1000 подписчиков на TikTok и пригласить более 50 игроков через ваши видео!",
         [](const Badge &badge)
         { handleBadgeCheck(badge, "tt01", "tt01_badge.png"_spr); });
 }

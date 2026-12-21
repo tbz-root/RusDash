@@ -3,229 +3,132 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCHttpClient.hpp>
 #include <Geode/modify/CCApplication.hpp>
-#include <unordered_map>
-#include <string>
-#include <vector>
-#include <mutex>
+#include <algorithm>
+#include <cctype>
 #include <chrono>
+#include <string>
+#include <string_view>
+#include <vector>
 
 using namespace geode::prelude;
 
-std::string m_www_url = "www.rustps.online/database/";
-std::string m_url = "rustps.online/database/////";
+namespace {
+    constexpr std::string_view kBoomlingsHost = "www.boomlings.com";
+    constexpr std::string_view kRusDashHost = "www.rustps.online";
+    constexpr std::string_view kRootDomain = "rustps.online";
 
-struct curl_slist {
-    char* data;
-    struct curl_slist* next;
-};
-
-constexpr int RD_CURLOPT_URL = 10002;
-constexpr int RD_CURLOPT_POSTFIELDS = 10015;
-constexpr int RD_CURLOPT_USERAGENT = 10018;
-constexpr int RD_CURLOPT_HTTPHEADER = 10023;
-constexpr int RD_CURLOPT_POSTFIELDSIZE = 60;
-constexpr int RD_CURLOPT_COPYPOSTFIELDS = 10165;
-
-struct CurlReqState {
-    std::string url;
-    std::string copiedBody;
-    const char* rawBodyPtr = nullptr;
-    long bodySize = -1;
-    curl_slist* baseHeaders = nullptr;
-    curl_slist* signedHeaders = nullptr;
-    bool isSigned = false;
-};
-
-static std::recursive_mutex g_curlMutex;
-static std::unordered_map<void*, CurlReqState> g_curlStates;
-
-using FnCurlEasySetopt = int(*)(void*, int, void*);
-using FnCurlMultiAddHandle = int(*)(void*, void*);
-using FnCurlEasyPerform = int(*)(void*);
-using FnCurlEasyCleanup = void(*)(void*);
-using FnCurlSlistAppend = curl_slist*(*)(curl_slist*, const char*);
-using FnCurlSlistFreeAll = void(*)(curl_slist*);
-
-static FnCurlEasySetopt orig_curl_easy_setopt = nullptr;
-static FnCurlMultiAddHandle orig_curl_multi_add_handle = nullptr;
-static FnCurlEasyPerform orig_curl_easy_perform = nullptr;
-static FnCurlEasyCleanup orig_curl_easy_cleanup = nullptr;
-static FnCurlSlistAppend fn_curl_slist_append = nullptr;
-static FnCurlSlistFreeAll fn_curl_slist_free_all = nullptr;
-
-static void applyRusDashSignature(void* easyHandle) {
-    if (!easyHandle || !orig_curl_easy_setopt || !fn_curl_slist_append) return;
-
-    std::string bodyStr;
-    curl_slist* baseHeaders = nullptr;
-    curl_slist* oldSigned = nullptr;
-
-    {
-        std::lock_guard<std::recursive_mutex> lock(g_curlMutex);
-        auto it = g_curlStates.find(easyHandle);
-        if (it == g_curlStates.end()) return;
-
-        auto& st = it->second;
-        if (st.isSigned) return;
-        if (st.url.find("rustps.online") == std::string::npos) return;
-
-        if (!st.copiedBody.empty()) {
-            bodyStr = st.copiedBody;
-        } else if (st.rawBodyPtr) {
-            if (st.bodySize >= 0) {
-                bodyStr.assign(st.rawBodyPtr, static_cast<size_t>(st.bodySize));
-            } else {
-                bodyStr = st.rawBodyPtr;
-            }
-        }
-        baseHeaders = st.baseHeaders;
-        oldSigned = st.signedHeaders;
-        st.signedHeaders = nullptr;
-        st.isSigned = true;
+    std::string toLowerCopy(std::string_view s) {
+        std::string out(s);
+        std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) {
+            return static_cast<char>(std::tolower(c));
+        });
+        return out;
     }
 
-    if (oldSigned && fn_curl_slist_free_all) {
-        fn_curl_slist_free_all(oldSigned);
+    bool findHostSpan(std::string_view url, size_t& outStart, size_t& outEnd) {
+        size_t pos = 0;
+        auto schemePos = url.find("://");
+        if (schemePos != std::string_view::npos) {
+            pos = schemePos + 3;
+        }
+
+        outStart = pos;
+        size_t end = url.find_first_of("/?#", pos);
+        outEnd = (end == std::string_view::npos) ? url.size() : end;
+        if (outEnd <= outStart) {
+            return false;
+        }
+
+        std::string_view hostPart = url.substr(outStart, outEnd - outStart);
+        auto colonPos = hostPart.rfind(':');
+        if (colonPos != std::string_view::npos && hostPart.find(']') == std::string_view::npos) {
+            outEnd = outStart + colonPos;
+        }
+        return outEnd > outStart;
     }
 
-    auto now = std::chrono::system_clock::now();
-    auto ts = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
-    std::string tsStr = std::to_string(ts);
-
-    std::string signature = rd_crypto::hmacSha256Hex(rd_crypto::getSecretKey(), tsStr + ":" + bodyStr);
-
-    curl_slist* newList = nullptr;
-    for (curl_slist* cur = baseHeaders; cur != nullptr; cur = cur->next) {
-        if (cur->data) {
-            std::string h(cur->data);
-            if (h.find("X-RD-Time:") != 0 && h.find("X-RD-Sign:") != 0) {
-                newList = fn_curl_slist_append(newList, cur->data);
-            }
+    bool isRusDashDomain(std::string_view url) {
+        size_t start = 0;
+        size_t end = 0;
+        if (!findHostSpan(url, start, end)) {
+            return false;
         }
+        std::string host = toLowerCopy(url.substr(start, end - start));
+        if (host == kRootDomain) {
+            return true;
+        }
+        return host.size() > kRootDomain.size() + 1 &&
+               host.ends_with(kRootDomain) &&
+               host[host.size() - kRootDomain.size() - 1] == '.';
     }
 
-    std::string hTime = "X-RD-Time: " + tsStr;
-    std::string hSign = "X-RD-Sign: " + signature;
-    newList = fn_curl_slist_append(newList, hTime.c_str());
-    newList = fn_curl_slist_append(newList, hSign.c_str());
-
-    {
-        std::lock_guard<std::recursive_mutex> lock(g_curlMutex);
-        auto it = g_curlStates.find(easyHandle);
-        if (it != g_curlStates.end()) {
-            it->second.signedHeaders = newList;
+    std::string rewriteBoomlingsHost(std::string_view input) {
+        std::string url(input);
+        size_t start = 0;
+        size_t end = 0;
+        if (!findHostSpan(url, start, end)) {
+            return url;
         }
+
+        std::string host = toLowerCopy(std::string_view(url).substr(start, end - start));
+        if (host == kBoomlingsHost) {
+            url.replace(start, end - start, kRusDashHost);
+        }
+        return url;
     }
 
-    orig_curl_easy_setopt(easyHandle, RD_CURLOPT_USERAGENT, const_cast<char*>("RusDash-Global-Agent/1.0"));
-    orig_curl_easy_setopt(easyHandle, RD_CURLOPT_HTTPHEADER, newList);
-}
-
-static int hook_curl_easy_setopt(void* handle, int option, void* param) {
-    if (handle) {
-        std::lock_guard<std::recursive_mutex> lock(g_curlMutex);
-        auto& st = g_curlStates[handle];
-
-        if (option == RD_CURLOPT_URL && param) {
-            st.url = static_cast<const char*>(param);
-            st.isSigned = false;
-        } else if (option == RD_CURLOPT_POSTFIELDSIZE) {
-            st.bodySize = reinterpret_cast<intptr_t>(param);
-            st.isSigned = false;
-        } else if (option == RD_CURLOPT_POSTFIELDS) {
-            st.rawBodyPtr = static_cast<const char*>(param);
-            st.copiedBody.clear();
-            st.isSigned = false;
-        } else if (option == RD_CURLOPT_COPYPOSTFIELDS && param) {
-            const char* data = static_cast<const char*>(param);
-            if (st.bodySize >= 0) {
-                st.copiedBody.assign(data, static_cast<size_t>(st.bodySize));
-            } else {
-                st.copiedBody = data;
-            }
-            st.rawBodyPtr = nullptr;
-            st.isSigned = false;
-        } else if (option == RD_CURLOPT_HTTPHEADER) {
-            if (param != st.signedHeaders) {
-                st.baseHeaders = static_cast<curl_slist*>(param);
-                st.isSigned = false;
-            }
-        }
+    std::string extractRequestBody(CCHttpRequest* req) {
+        if (!req) return {};
+        const char* data = req->getRequestData();
+        size_t size = req->getRequestDataSize();
+        if (!data || size == 0) return {};
+        return std::string(data, size);
     }
 
-    return orig_curl_easy_setopt(handle, option, param);
-}
+    void applyRusDashHeaders(CCHttpRequest* req) {
+        if (!req) return;
 
-static int hook_curl_multi_add_handle(void* multi, void* easy) {
-    applyRusDashSignature(easy);
-    return orig_curl_multi_add_handle(multi, easy);
-}
+        auto now = std::chrono::system_clock::now();
+        auto ts = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
+        std::string tsStr = std::to_string(ts);
 
-static int hook_curl_easy_perform(void* easy) {
-    applyRusDashSignature(easy);
-    return orig_curl_easy_perform(easy);
-}
+        std::string body = extractRequestBody(req);
+        std::string signature = rd_crypto::hmacSha256Hex(
+            rd_crypto::getSecretKey(),
+            tsStr + ":" + body
+        );
 
-static void hook_curl_easy_cleanup(void* easy) {
-    curl_slist* toFree = nullptr;
-    if (easy) {
-        std::lock_guard<std::recursive_mutex> lock(g_curlMutex);
-        auto it = g_curlStates.find(easy);
-        if (it != g_curlStates.end()) {
-            toFree = it->second.signedHeaders;
-            g_curlStates.erase(it);
-        }
+        std::vector<std::string> headers = req->getHeaders();
+        headers.erase(
+            std::remove_if(headers.begin(), headers.end(), [](const std::string& h) {
+                std::string lower = toLowerCopy(h);
+                return lower.starts_with("x-rd-time:") ||
+                       lower.starts_with("x-rd-sign:") ||
+                       lower.starts_with("user-agent:");
+            }),
+            headers.end()
+        );
+
+        headers.push_back("User-Agent: RusDash-Global-Agent/1.0");
+        headers.push_back("X-RD-Time: " + tsStr);
+        headers.push_back("X-RD-Sign: " + signature);
+
+        req->setHeaders(headers);
     }
-    if (toFree && fn_curl_slist_free_all) {
-        fn_curl_slist_free_all(toFree);
-    }
-    orig_curl_easy_cleanup(easy);
-}
-
-$on_mod(Loaded) {
-#ifdef GEODE_IS_WINDOWS
-    HMODULE curlMod = GetModuleHandleA("libcurl.dll");
-    if (!curlMod) curlMod = LoadLibraryA("libcurl.dll");
-    if (curlMod) {
-        auto pSetopt = reinterpret_cast<void*>(GetProcAddress(curlMod, "curl_easy_setopt"));
-        auto pMultiAdd = reinterpret_cast<void*>(GetProcAddress(curlMod, "curl_multi_add_handle"));
-        auto pPerform = reinterpret_cast<void*>(GetProcAddress(curlMod, "curl_easy_perform"));
-        auto pCleanup = reinterpret_cast<void*>(GetProcAddress(curlMod, "curl_easy_cleanup"));
-        fn_curl_slist_append = reinterpret_cast<FnCurlSlistAppend>(GetProcAddress(curlMod, "curl_slist_append"));
-        fn_curl_slist_free_all = reinterpret_cast<FnCurlSlistFreeAll>(GetProcAddress(curlMod, "curl_slist_free_all"));
-
-        if (pSetopt) {
-            orig_curl_easy_setopt = reinterpret_cast<FnCurlEasySetopt>(pSetopt);
-            (void)Mod::get()->hook(pSetopt, &hook_curl_easy_setopt, "curl_easy_setopt");
-        }
-        if (pMultiAdd) {
-            orig_curl_multi_add_handle = reinterpret_cast<FnCurlMultiAddHandle>(pMultiAdd);
-            (void)Mod::get()->hook(pMultiAdd, &hook_curl_multi_add_handle, "curl_multi_add_handle");
-        }
-        if (pPerform) {
-            orig_curl_easy_perform = reinterpret_cast<FnCurlEasyPerform>(pPerform);
-            (void)Mod::get()->hook(pPerform, &hook_curl_easy_perform, "curl_easy_perform");
-        }
-        if (pCleanup) {
-            orig_curl_easy_cleanup = reinterpret_cast<FnCurlEasyCleanup>(pCleanup);
-            (void)Mod::get()->hook(pCleanup, &hook_curl_easy_cleanup, "curl_easy_cleanup");
-        }
-    }
-#endif
 }
 
 class $modify(CCHttpClient) {
     void send(CCHttpRequest* req) {
         if (req) {
-            std::string url = req->getUrl();
-            size_t pos1 = url.find("www.boomlings.com/database/");
-            if (pos1 != std::string::npos) {
-                if (Mod::get()->getSettingValue<bool>("enable-mirror")) {
-                    url.replace(pos1, 27, m_url);
-                } else {
-                    url.replace(pos1, 27, m_www_url);
+            const char* rawUrl = req->getUrl();
+            if (rawUrl) {
+                std::string rewritten = rewriteBoomlingsHost(rawUrl);
+                if (rewritten != rawUrl) {
+                    req->setUrl(rewritten.c_str());
                 }
-                req->setUrl(url.c_str());
+                if (isRusDashDomain(req->getUrl())) {
+                    applyRusDashHeaders(req);
+                }
             }
         }
         CCHttpClient::send(req);
@@ -238,17 +141,7 @@ class $modify(CCApplication) {
             CCApplication::openURL(psz);
             return;
         }
-
-        std::string url = psz;
-        size_t pos1 = url.find("www.boomlings.com/database/");
-        if (pos1 != std::string::npos) {
-            if (Mod::get()->getSettingValue<bool>("enable-mirror")) {
-                url.replace(pos1, 27, m_url);
-            } else {
-                url.replace(pos1, 27, m_www_url);
-            }
-        }
-
-        CCApplication::openURL(url.c_str());
+        std::string rewritten = rewriteBoomlingsHost(psz);
+        CCApplication::openURL(rewritten.c_str());
     }
 };

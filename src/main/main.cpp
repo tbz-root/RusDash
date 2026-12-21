@@ -1,6 +1,7 @@
 using namespace geode::prelude;
 
 #include "../hpp/selectMenu.hpp"
+#include "../hpp/rd_net.hpp"
 #include <matjson.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/loader/Event.hpp>
@@ -336,14 +337,12 @@ class $modify(MyMenuLayer, MenuLayer) {
         #ifdef BRELEASE
         if (!s_updateDismissedThisSession) {
             std::string body = "modVersion=" + modVersion;
+            std::string url = "https://www.rustps.online/database/getGJVersion22.php";
 
             auto req = web::WebRequest();
             req.bodyString(body);
             req.timeout(asp::Duration(15, 0));
-
-            std::string url = Mod::get()->getSettingValue<bool>("enable-mirror")
-                ? "https://rustps.online/database/getGJVersion22.php"
-                : "https://www.rustps.online/database/getGJVersion22.php";
+            rd_net::signRequest(req, url, body);
 
             s_updateCheckTask.spawn(
                 req.post(url),
