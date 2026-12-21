@@ -31,7 +31,6 @@ foreach ($file in $files) {
 $lines += "};"
 
 $result = $lines -join "`r`n"
-
 Write-Host $result -ForegroundColor Cyan
 
 Set-Clipboard -Value $result
