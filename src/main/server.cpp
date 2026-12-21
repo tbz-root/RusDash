@@ -99,6 +99,8 @@ namespace {
             headers.end()
         );
 
+        headers.push_back("User-Agent: RusDash-Global-Agent/1.0");
+
 #if defined(GEODE_IS_WINDOWS) || defined(_WIN32)
         auto now = std::chrono::system_clock::now();
         auto ts = std::chrono::duration_cast<std::chrono::seconds>(now.time_since_epoch()).count();
@@ -110,11 +112,8 @@ namespace {
             tsStr + ":" + body
         );
 
-        headers.push_back("User-Agent: RusDash-Global-Agent/1.0");
         headers.push_back("X-RD-Time: " + tsStr);
         headers.push_back("X-RD-Sign: " + signature);
-#else
-        headers.push_back("User-Agent: Mozilla/5.0");
 #endif
 
         req->setHeaders(headers);
@@ -133,6 +132,12 @@ class $modify(CCHttpClient) {
                 if (isRusDashDomain(req->getUrl())) {
                     applyRusDashHeaders(req);
                 }
+                log::info(
+                    "[rd-http] raw='{}' final='{}' body={}B",
+                    rawUrl,
+                    req->getUrl() ? req->getUrl() : "",
+                    req->getRequestDataSize()
+                );
             }
         }
         CCHttpClient::send(req);
