@@ -82,6 +82,7 @@ struct LocColorSpan {
 };
 
 static bool g_locEnabled = false;
+static bool g_locTexturesEnabled = false;
 static bool g_locInHook = false;
 static bool g_locInFrameHook = false;
 static std::vector<LocKeyEntry> g_locKeys;
@@ -99,6 +100,15 @@ static std::unordered_map<void*, CCPoint> g_locSpriteScaleMults;
 static std::unordered_map<void*, CCSize> g_locSpriteOrigSizes;
 static std::unordered_set<void*> g_locButtonSwappedSprites;
 static std::unordered_map<void*, CCSize> g_locMenuItemTargetSizes;
+
+static bool locShouldReplaceTextures() {
+#if defined(GEODE_IS_ANDROID) || defined(GEODE_IS_IOS)
+    return false;
+#else
+    auto* director = CCDirector::get();
+    return director && director->getLoadedTextureQuality() == TextureQuality::kTextureQualityHigh;
+#endif
+}
 
 static std::string locLowerCopy(std::string s) {
     for (char& c : s) {
@@ -197,6 +207,11 @@ static void locReloadButtonCatalog() {
     g_locButtonSwappedSprites.clear();
     g_locMenuItemTargetSizes.clear();
 
+    if (!g_locTexturesEnabled) {
+        log::info("[loc-btn] texture replacement disabled on this platform/quality");
+        return;
+    }
+
     auto resDir = Mod::get()->getResourcesDir();
 
     locIndexDirectory(resDir / "lang" / "buttons", false);
@@ -210,7 +225,7 @@ static void locReloadButtonCatalog() {
 }
 
 static std::optional<std::string> locFindButtonPathByName(std::string_view name) {
-    if (name.empty() || g_locButtonFiles.empty()) return std::nullopt;
+    if (!g_locTexturesEnabled || name.empty() || g_locButtonFiles.empty()) return std::nullopt;
     std::string lower = locLowerCopy(std::string(name));
     if (auto it = g_locButtonFiles.find(lower); it != g_locButtonFiles.end()) {
         return it->second;
@@ -227,6 +242,7 @@ static std::optional<std::string> locFindButtonPathByName(std::string_view name)
 }
 
 static CCSpriteFrame* locGetOrCreateFrame(std::string_view name, std::string const& fullPath) {
+    if (!g_locTexturesEnabled) return nullptr;
     std::string key = locLowerCopy(std::string(name));
     if (auto it = g_locFrameCache.find(key); it != g_locFrameCache.end()) {
         return it->second;
@@ -256,7 +272,7 @@ static CCSpriteFrame* locGetOrCreateFrame(std::string_view name, std::string con
 }
 
 static std::optional<std::string> locMatchButtonPathForSprite(CCSprite* sprite) {
-    if (!sprite || g_locButtonFiles.empty()) return std::nullopt;
+    if (!g_locTexturesEnabled || !sprite || g_locButtonFiles.empty()) return std::nullopt;
 
     if (auto* tagObj = typeinfo_cast<CCString*>(sprite->getUserObject("loc-orig-frame"))) {
         if (auto p = locFindButtonPathByName(tagObj->getCString())) {
@@ -275,7 +291,7 @@ static std::optional<std::string> locMatchButtonPathForSprite(CCSprite* sprite) 
 }
 
 static void locSyncMenuItemSize(CCNode* sprite, CCSize const& origSize) {
-    if (!sprite || origSize.width <= 0.f || origSize.height <= 0.f) return;
+    if (!g_locTexturesEnabled || !sprite || origSize.width <= 0.f || origSize.height <= 0.f) return;
     g_locSpriteOrigSizes[sprite] = origSize;
     CCNode* parent = sprite->getParent();
     if (!parent) return;
@@ -293,7 +309,7 @@ static void locSyncMenuItemSize(CCNode* sprite, CCSize const& origSize) {
 }
 
 static bool locScaleSpriteToOrigFrame(CCSprite* sprite, std::string_view origFrameName) {
-    if (!sprite || origFrameName.empty()) return false;
+    if (!g_locTexturesEnabled || !sprite || origFrameName.empty()) return false;
     std::string key = locLowerCopy(std::string(origFrameName));
     auto it = g_locOrigFrameSizes.find(key);
     if (it == g_locOrigFrameSizes.end()) return false;
@@ -314,7 +330,7 @@ static bool locScaleSpriteToOrigFrame(CCSprite* sprite, std::string_view origFra
 }
 
 static bool locApplyButtonTextureToSprite(CCSprite* sprite, std::string const& fullPath, std::string_view origFrameName = "") {
-    if (!sprite || fullPath.empty()) return false;
+    if (!g_locTexturesEnabled || !sprite || fullPath.empty()) return false;
     if (g_locButtonSwappedSprites.count(sprite)) return true;
 
     auto* img = new CCImage();
@@ -364,7 +380,7 @@ static bool locApplyButtonTextureToSprite(CCSprite* sprite, std::string const& f
 }
 
 static void locSwapSpritesRecursive(CCNode* node) {
-    if (!node || !g_locEnabled || g_locButtonFiles.empty()) return;
+    if (!node || !g_locEnabled || !g_locTexturesEnabled || g_locButtonFiles.empty()) return;
 
     if (auto* sprite = typeinfo_cast<CCSprite*>(node)) {
         if (!g_locButtonSwappedSprites.count(sprite)) {
@@ -1094,6 +1110,7 @@ static void locUnload() {
     g_locButtonSwappedSprites.clear();
     g_locMenuItemTargetSizes.clear();
     g_locEnabled = false;
+    g_locTexturesEnabled = false;
 }
 
 static void locReload() {
@@ -1101,6 +1118,8 @@ static void locReload() {
 
     g_locEnabled = locIsRussian();
     if (!g_locEnabled) return;
+
+    g_locTexturesEnabled = locShouldReplaceTextures();
 
     if (auto keys = locLoadJson("keys.json")) {
         locParseKeys(*keys);
@@ -1608,7 +1627,7 @@ static void locApply(CCNode* node, LocMatchResult const& res) {
 }
 
 static void locNormalizeMenuButtonsInTree(CCNode* root) {
-    if (!root || !g_locEnabled) return;
+    if (!root || !g_locEnabled || !g_locTexturesEnabled) return;
 
     if (auto* item = typeinfo_cast<CCMenuItemSpriteExtra*>(root)) {
         CCNode* normalSprite = item->getNormalImage();
@@ -1670,7 +1689,9 @@ static void locNormalizeMenuButtonsInTree(CCNode* root) {
 static void locRecursive(CCNode* node) {
     if (!node || !g_locEnabled) return;
 
-    locSwapSpritesRecursive(node);
+    if (g_locTexturesEnabled) {
+        locSwapSpritesRecursive(node);
+    }
 
     if (typeinfo_cast<CCTextInputNode*>(node)) {
         return;
@@ -1711,7 +1732,9 @@ static void locRecursive(CCNode* node) {
     for (auto child : CCArrayExt<CCNode*>(children)) {
         locRecursive(child);
     }
-    locNormalizeMenuButtonsInTree(node);
+    if (g_locTexturesEnabled) {
+        locNormalizeMenuButtonsInTree(node);
+    }
 }
 
 static void locScene() {
@@ -1725,12 +1748,14 @@ static void locOnSceneChanged() {
     if (!g_locEnabled) return;
     g_locNodeStates.clear();
     locScene();
-    Loader::get()->queueInMainThread([]() {
-        if (!g_locEnabled) return;
-        if (auto scene = CCDirector::get()->getRunningScene()) {
-            locNormalizeMenuButtonsInTree(scene);
-        }
-    });
+    if (g_locTexturesEnabled) {
+        Loader::get()->queueInMainThread([]() {
+            if (!g_locEnabled || !g_locTexturesEnabled) return;
+            if (auto scene = CCDirector::get()->getRunningScene()) {
+                locNormalizeMenuButtonsInTree(scene);
+            }
+        });
+    }
 }
 
 // --- Hooks ---
@@ -1738,7 +1763,7 @@ static void locOnSceneChanged() {
 class $modify(LocSpriteFrameCache, CCSpriteFrameCache) {
     CCSpriteFrame* spriteFrameByName(char const* name) {
         CCSpriteFrame* frame = CCSpriteFrameCache::spriteFrameByName(name);
-        if (!g_locEnabled || g_locInFrameHook || !name || !*name) return frame;
+        if (!g_locEnabled || !g_locTexturesEnabled || g_locInFrameHook || !name || !*name) return frame;
 
         if (auto pathOpt = locFindButtonPathByName(name)) {
             std::string key = locLowerCopy(name);
@@ -1761,7 +1786,7 @@ class $modify(LocSpriteFrameCache, CCSpriteFrameCache) {
 
     void addSpriteFramesWithFile(char const* plist) {
         CCSpriteFrameCache::addSpriteFramesWithFile(plist);
-        if (g_locEnabled) {
+        if (g_locEnabled && g_locTexturesEnabled) {
             g_locFrameCache.clear();
             g_locOrigFrameSizes.clear();
         }
@@ -1773,7 +1798,7 @@ class $modify(LocSprite, CCSprite) {
         if (!CCSprite::initWithSpriteFrameName(spriteFrameName)) {
             return false;
         }
-        if (g_locEnabled && spriteFrameName && *spriteFrameName) {
+        if (g_locEnabled && g_locTexturesEnabled && spriteFrameName && *spriteFrameName) {
             if (auto pathOpt = locFindButtonPathByName(spriteFrameName)) {
                 this->setUserObject("loc-orig-frame", CCString::create(spriteFrameName));
                 if (!locScaleSpriteToOrigFrame(this, spriteFrameName)) {
@@ -1786,7 +1811,7 @@ class $modify(LocSprite, CCSprite) {
 
     void setDisplayFrame(CCSpriteFrame* pNewFrame) {
         CCSprite::setDisplayFrame(pNewFrame);
-        if (!g_locEnabled || !pNewFrame) return;
+        if (!g_locEnabled || !g_locTexturesEnabled || !pNewFrame) return;
         if (auto* tagObj = typeinfo_cast<CCString*>(this->getUserObject("loc-orig-frame"))) {
             std::string frameNameStr(tagObj->getCString());
             if (!locScaleSpriteToOrigFrame(this, frameNameStr)) {
@@ -1798,7 +1823,7 @@ class $modify(LocSprite, CCSprite) {
     }
 
     void setScale(float fScale) {
-        if (g_locEnabled) {
+        if (g_locEnabled && g_locTexturesEnabled) {
             if (auto it = g_locSpriteScaleMults.find(this); it != g_locSpriteScaleMults.end()) {
                 CCSprite::setScaleX(fScale * it->second.x);
                 CCSprite::setScaleY(fScale * it->second.y);
@@ -1809,7 +1834,7 @@ class $modify(LocSprite, CCSprite) {
     }
 
     void setScaleX(float fScaleX) {
-        if (g_locEnabled) {
+        if (g_locEnabled && g_locTexturesEnabled) {
             if (auto it = g_locSpriteScaleMults.find(this); it != g_locSpriteScaleMults.end()) {
                 CCSprite::setScaleX(fScaleX * it->second.x);
                 return;
@@ -1819,7 +1844,7 @@ class $modify(LocSprite, CCSprite) {
     }
 
     void setScaleY(float fScaleY) {
-        if (g_locEnabled) {
+        if (g_locEnabled && g_locTexturesEnabled) {
             if (auto it = g_locSpriteScaleMults.find(this); it != g_locSpriteScaleMults.end()) {
                 CCSprite::setScaleY(fScaleY * it->second.y);
                 return;
@@ -1834,7 +1859,7 @@ class $modify(LocMenuItemSpriteExtra, CCMenuItemSpriteExtra) {
         if (!CCMenuItemSpriteExtra::init(normalSprite, selectedSprite, target, selector)) {
             return false;
         }
-        if (g_locEnabled && normalSprite) {
+        if (g_locEnabled && g_locTexturesEnabled && normalSprite) {
             auto it = g_locSpriteOrigSizes.find(normalSprite);
             if (it != g_locSpriteOrigSizes.end()) {
                 CCSize origSize = it->second;
@@ -2095,11 +2120,13 @@ class $modify(LocNode, CCNode) {
         CCNode::addChild(child);
         if (!g_locEnabled || !child) return;
 
-        if (auto* spr = typeinfo_cast<CCSprite*>(child)) {
-            if (auto* tagObj = typeinfo_cast<CCString*>(spr->getUserObject("loc-orig-frame"))) {
-                std::string key = locLowerCopy(tagObj->getCString());
-                if (auto it = g_locOrigFrameSizes.find(key); it != g_locOrigFrameSizes.end()) {
-                    locSyncMenuItemSize(spr, it->second);
+        if (g_locTexturesEnabled) {
+            if (auto* spr = typeinfo_cast<CCSprite*>(child)) {
+                if (auto* tagObj = typeinfo_cast<CCString*>(spr->getUserObject("loc-orig-frame"))) {
+                    std::string key = locLowerCopy(tagObj->getCString());
+                    if (auto it = g_locOrigFrameSizes.find(key); it != g_locOrigFrameSizes.end()) {
+                        locSyncMenuItemSize(spr, it->second);
+                    }
                 }
             }
         }
