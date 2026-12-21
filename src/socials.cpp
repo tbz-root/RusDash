@@ -64,9 +64,9 @@ class $modify(SocialsMenuLayer, MenuLayer) {
     void onCustomYouTube(CCObject* sender) {
         createQuickPopup(
             "YouTube",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Вы уверены что хотите открыть YouTube?" : "You are sure you want to open YouTube?",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Отменить" : "Cancel",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Открыть" : "Open",
+            "Вы уверены что хотите открыть YouTube?",
+            "Отменить",
+            "Открыть",
             [](auto, bool confirmed) {
                 if (confirmed) {
                     web::openLinkInBrowser("https://www.youtube.com/@tbzroot");
@@ -78,9 +78,9 @@ class $modify(SocialsMenuLayer, MenuLayer) {
     void onCustomDiscord(CCObject* sender) {
         createQuickPopup(
             "Discord",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Вы уверены что хотите открыть Discord?" : "You are sure you want to open Discord?",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Отменить" : "Cancel",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Открыть" : "Open",
+            "Вы уверены что хотите открыть Discord?",
+            "Отменить",
+            "Открыть",
             [](auto, bool confirmed) {
                 if (confirmed) {
                     web::openLinkInBrowser("https://discord.com/invite/WyFPMG6x9a");
@@ -92,9 +92,9 @@ class $modify(SocialsMenuLayer, MenuLayer) {
     void onTelegram(CCObject* sender) {
         createQuickPopup(
             "Telegram",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Вы уверены что хотите открыть Telegram?" : "You are sure you want to open Telegram?",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Отменить" : "Cancel",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Открыть" : "Open",
+            "Вы уверены что хотите открыть Telegram?",
+            "Отменить",
+            "Открыть",
             [](auto, bool confirmed) {
                 if (confirmed) {
                     web::openLinkInBrowser("https://t.me/+AYThr6y_XFQ0OWIy");
@@ -106,9 +106,9 @@ class $modify(SocialsMenuLayer, MenuLayer) {
     void onRusDash(CCObject* sender) {
         createQuickPopup(
             "Dashboard",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Вы уверены что хотите открыть Dashboard?" : "You are sure you want to open Dashboard?",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Отменить" : "Cancel",
-            Mod::get()->getSettingValue<std::string>("language") == "Русский" ? "Открыть" : "Open",
+            "Вы уверены что хотите открыть Dashboard?",
+            "Отменить",
+            "Открыть",
             [](auto, bool confirmed) {
                 if (confirmed) {
                     if (Mod::get()->getSettingValue<bool>("enable-mirror")) {

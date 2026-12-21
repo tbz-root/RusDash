@@ -76,23 +76,15 @@
 			"resources/UltimateDestruction.mp3",
 			"resources/lang/*.json",
 			"resources/lang/buttons/*",
-			"resources/levels/*.txt",
-			"resources/tabz.rusdash/resources/*.png",
-			"resources/tabz.rusdash/resources/*.fnt",
-			"resources/tabz.rusdash/resources/*.plist",
-			"resources/tabz.rusdash/musics/default.mp3"
+			"resources/levels/*.txt"
 		]
 	},
 	"api": {
 		"include": [
-			"resources/Active.mp3",
-			"resources/UltimateDestruction.mp3",
-			"resources/tabz.rusdash/lang/*.toml",
-			"resources/tabz.rusdash/levels/*.txt",
 			"resources/tabz.rusdash/resources/*.png",
 			"resources/tabz.rusdash/resources/*.fnt",
 			"resources/tabz.rusdash/resources/*.plist",
-			"resources/tabz.rusdash/resources/*.mp3"
+			"resources/tabz.rusdash/musics/default.mp3"
 		]
 	},
 	"tags": [

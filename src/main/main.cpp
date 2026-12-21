@@ -465,8 +465,8 @@ $on_mod(Loaded) {
 #include <Geode/modify/GameManager.hpp>
 class $modify(GameManager) {
     bool getGameVariable(char const* tag) {
-        if (std::string(tag) == "0024") return "Show Cursor In-Game";
-        if (std::string(tag) == "0128") return not "Lock Cursor In-Game";
+        if (std::string(tag) == "0024") return true;
+        if (std::string(tag) == "0128") return false;
 
         return GameManager::getGameVariable(tag);
     };

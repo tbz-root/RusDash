@@ -4,11 +4,27 @@
     "search.quick-search-label": "Быстрый поиск",
     "search.quick-search-downloads": "Скачивания",
     "search.quick-search-likes": "Лайки",
-    "search.quick-search-hyped": "Хайповые",
+    "search.quick-search-hyped": {
+        "text": "Хайповые",
+        "x": -6.5,
+        "maxWidth": 70
+    },
     "search.quick-search-trending": "Тренды",
-    "search.quick-search-recent": "Недавние",
-    "search.quick-search-magic": "Магические",
-    "search.quick-search-awarded": "Награждённые",
+    "search.quick-search-recent": {
+        "text": "Недавние",
+        "x": -3.5,
+        "maxWidth": 70
+    },
+    "search.quick-search-magic": {
+        "text": "Магические",
+        "x": -6.5,
+        "maxWidth": 67
+    },
+    "search.quick-search-awarded": {
+        "text": "Награждённые",
+        "x": -1,
+        "maxWidth": 80
+    },
     "search.quick-search-followed": "Подписки",
     "search.quick-search-friends": "Друзья",
     "search.filters-label": "Фильтры",

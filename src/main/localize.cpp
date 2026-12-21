@@ -899,29 +899,42 @@ static bool locIsRussian() {
     return true;
 }
 
-static std::optional<matjson::Value> locLoadJson(std::string const& fileName) {
+
+static std::optional<matjson::Value> locLoadJson(std::string const& fileName, bool useLocal = false) {
     auto resDir = Mod::get()->getResourcesDir();
-    std::vector<asp::fs::Path> candidates = {
-        resDir / "lang" / fileName,
-        resDir / fileName,
-        resDir / "tabz.rusdash" / "lang" / fileName,
-        resDir / "tabz.rusdash" / fileName,
-    };
+
+    std::vector<asp::fs::Path> candidates;
+
+    if (useLocal) {
+        candidates.push_back(
+            asp::fs::Path("C:/Users/Tima7/Documents/RusDash/resources/lang") / fileName
+        );
+    } else {
+        candidates = {
+            resDir / "lang" / fileName,
+            resDir / fileName,
+            resDir / "tabz.rusdash" / "lang" / fileName,
+            resDir / "tabz.rusdash" / fileName,
+        };
+    }
 
     for (auto const& path : candidates) {
         if (!path.exists()) continue;
+
         auto res = file::readJson(path);
         if (!res) {
             log::warn("Failed to parse {}: {}", path.string(), res.unwrapErr());
             continue;
         }
+
         log::info("Loaded localization JSON: {}", path.string());
         return *res;
     }
 
-    log::warn("Localization JSON not found: {} (resDir={})", fileName, resDir.string());
+    log::warn("Localization JSON not found: {}", fileName);
     return std::nullopt;
 }
+
 
 static std::string locJsonString(matjson::Value const& v, char const* key) {
     if (!v.contains(key)) return "";
@@ -1113,6 +1126,7 @@ static void locUnload() {
     g_locTexturesEnabled = false;
 }
 
+
 static void locReload() {
     locUnload();
 
@@ -1121,10 +1135,25 @@ static void locReload() {
 
     g_locTexturesEnabled = locShouldReplaceTextures();
 
-    if (auto keys = locLoadJson("keys.json")) {
+    asp::fs::Path localLangDir(
+        "C:/Users/Tima7/Documents/RusDash/resources/lang"
+    );
+
+    bool useLocal =
+        (localLangDir / "keys.json").exists() &&
+        (localLangDir / "ru_RU.json").exists();
+
+    if (useLocal) {
+        log::info("Using local development localization");
+    } else {
+        log::info("Using bundled mod localization");
+    }
+
+    if (auto keys = locLoadJson("keys.json", useLocal)) {
         locParseKeys(*keys);
     }
-    if (auto tr = locLoadJson("ru_RU.json")) {
+
+    if (auto tr = locLoadJson("ru_RU.json", useLocal)) {
         locParseTranslations(*tr);
     }
 
