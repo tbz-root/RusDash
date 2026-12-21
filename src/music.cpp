@@ -4,7 +4,7 @@ using namespace geode::prelude;
 class $modify(FMODAudioEngine) {
     void playMusic(std::string filename, bool shouldLoop, float fadeInTime, int channel) {
         if (filename == "menuLoop.mp3") {
-            filename = "default.mp3"_spr;
+            filename = "musics/default.mp3"_spr;
         }
 
         FMODAudioEngine::playMusic(filename, shouldLoop, fadeInTime, channel);

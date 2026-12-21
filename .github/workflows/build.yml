@@ -43,6 +43,46 @@ jobs:
         with:
           upload: true
 
+      - name: Remove unwanted resource files from .geode packages
+        run: |
+          set -e
+          OUT="${{ steps.merge.outputs.build-output }}"
+          echo "Cleaning packages in: $OUT"
+
+          # Список файлов, которые нужно удалить из пакетов
+          FILES_TO_DELETE=(
+            "RD_modSheet01.png"
+            "RD_modSheet01.plist"
+            "RD_iconsSheet01.png"
+            "RD_iconsSheet01.plist"
+            "RD_profileSheet01.png"
+            "RD_profileSheet01.plist"
+            "RD_commentSheet01.png"
+            "RD_commentSheet01.plist"
+            "dialogIcon_empty.png"
+            "dialogIconInterface_custom.png"
+            "dialogIconInterface_none.png"
+            "dialogIconInterface_selected.png"
+          )
+
+          # Устанавливаем 7z, если его ещё нет
+          if ! command -v 7z &> /dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq p7zip-full
+          fi
+
+          for geode in "$OUT"/*.geode; do
+            [ -f "$geode" ] || continue
+            echo "Processing: $(basename "$geode")"
+            for f in "${FILES_TO_DELETE[@]}"; do
+              # -r ищет файл рекурсивно внутри архива и удаляет все совпадения
+              7z d -tzip -y "$geode" "$f" -r >/dev/null 2>&1 || true
+            done
+            echo "  cleaned"
+          done
+
+          echo "Cleanup finished"
+
       - name: Read version from mod.json
         id: version
         run: |
