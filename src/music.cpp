@@ -11,7 +11,7 @@ class $modify(FMODAudioEngine) {
     }
 };
 
-/* #include "nodes/DefaultButtonSprite.hpp"
+#include "nodes/DefaultButtonSprite.hpp"
 #include "hpp/MenuSongSettingsLayer.hpp"
 #include <Geode/modify/OptionsLayer.hpp>
 class $modify(MyOptionsLayer, OptionsLayer) {
@@ -34,4 +34,4 @@ class $modify(MyOptionsLayer, OptionsLayer) {
     void onMenuSongButton(CCObject* sender) {
         MenuSongSettingsLayer::create()->show();
     }
-}; */
+};
