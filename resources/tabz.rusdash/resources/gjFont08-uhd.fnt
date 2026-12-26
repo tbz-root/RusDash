@@ -104,4 +104,4 @@ char id=1087    x=878  y=510  width=99   height=81   xoffset=3    yoffset=-1   x
 char id=1090    x=131  y=591  width=90   height=81   xoffset=-2   yoffset=-1   xadvance=80   page=0    chnl=0 
 char id=1092    x=548  y=591  width=140  height=81   xoffset=2    yoffset=-1   xadvance=137  page=0    chnl=0 
 char id=1099    x=0    y=591  width=131  height=81   xoffset=3    yoffset=-1   xadvance=130  page=0    chnl=0 
-char id=8226    x=216  y=672  width=35   height=32   xoffset=0    yoffset=23   xadvance=27   page=0    chnl=0 
+char id=8226    x=216  y=672  width=35   height=32   xoffset=0    yoffset=23   xadvance=27   page=0    chnl=0

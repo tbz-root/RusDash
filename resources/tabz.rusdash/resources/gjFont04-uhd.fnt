@@ -82,4 +82,4 @@ char id=1099    x=255  y=357  width=90   height=84   xoffset=-2   yoffset=25   x
 char id=8226    x=75   y=441  width=45   height=44   xoffset=21   yoffset=45   xadvance=82   page=0    chnl=0 
 char id=1058      x=935  y=105  width=75   height=84   xoffset=6    yoffset=25   xadvance=82   page=0    chnl=0 
 char id=1090      x=935  y=105  width=75   height=84   xoffset=6    yoffset=25   xadvance=82   page=0    chnl=0 
-char id=1082      x=170  y=105  width=85   height=84   xoffset=1    yoffset=25   xadvance=82   page=0    chnl=0 
+char id=1082      x=170  y=105  width=85   height=84   xoffset=1    yoffset=25   xadvance=82   page=0    chnl=0
