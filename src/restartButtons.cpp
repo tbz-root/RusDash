@@ -71,14 +71,14 @@ class $modify(RestartMenuLayer, MenuLayer) {
             auto closeSprite = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
             closeSprite->setScale(0.7);
 
-            auto closeButton = CCMenuItemSpriteExtra::create(
+            auto exitButton = CCMenuItemSpriteExtra::create(
                 closeSprite, 
                 this, 
                 menu_selector(MenuLayer::onQuit)
             );
 
-            closeButton->setID("close-button");
-            menu->addChild(closeButton);
+            exitButton->setID("close-button");
+            menu->addChild(exitButton);
         }
 
 		if (!menu->getChildByID("restart-button")) {

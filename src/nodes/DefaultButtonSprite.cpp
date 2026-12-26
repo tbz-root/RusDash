@@ -1,11 +1,11 @@
-#include "DefaultButtonSprite.hpp"
-
 using namespace geode::prelude;
 
-DefaultButtonSprite* DefaultButtonSprite::create(std::string const& text, std::string const& font, float width, float height, std::string const& texture) {
+#include "DefaultButtonSprite.hpp"
+DefaultButtonSprite* DefaultButtonSprite::create(std::string const& text, std::string const& font, float width, float height, std::string const& spriteName) {
     auto ret = new DefaultButtonSprite();
 
-    if (ret && ret->init(text, font, width, height, texture)) {
+    if (ret && ret->init(text, font, width, height, 
+        NineSlice::create(spriteName))) {
         ret->autorelease();
         return ret;
     }
@@ -14,34 +14,39 @@ DefaultButtonSprite* DefaultButtonSprite::create(std::string const& text, std::s
     return nullptr;
 }
 
-bool DefaultButtonSprite::init(std::string const& text, std::string const& font, float width, float height, std::string const& texture) {
-    if (!CCNode::init()) {
-        return false;
+DefaultButtonSprite* DefaultButtonSprite::createWithSpriteFrameName(std::string const& text, std::string const& font, float width, float height, std::string const& spriteName) {
+    auto ret = new DefaultButtonSprite();
+
+    if (ret && ret->init(text, font, width, height, NineSlice::createWithSpriteFrameName(spriteName))) {
+        ret->autorelease();
+        return ret;
     }
+
+    CC_SAFE_DELETE(ret);
+    return nullptr;
+}
+
+bool DefaultButtonSprite::init(std::string const& text, std::string const& font, float width, float height, NineSlice* background) {
+    if (!CCNode::init()) return false;
+    if (!background) return false;
 
     this->setContentSize({width, height});
 
-    m_background = NineSlice::create(texture);
-    if (!m_background) {
-        return false;
-    }
-
-    m_background->setContentSize({ width, height });
+    m_background = background;
+    m_background->setContentSize({width, height});
     m_background->setPosition({width / 2.f, height / 2.f});
     this->addChild(m_background);
 
     m_label = Label::create(text, font);
-    if (!m_label) {
-        return false;
-    }
+    if (!m_label) return false;
 
     auto labelSize = m_label->getContentSize();
 
     float scaleX = (width - 12.f) / labelSize.width;
     float scaleY = (height - 4.f) / labelSize.height;
 
-    m_label->setScale(std::min({ 1.f, scaleX, scaleY }));
-    m_label->setPosition({ width / 2.f, height / 2.f + 2.f});
+    m_label->setScale(std::min({1.f, scaleX, scaleY}));
+    m_label->setPosition({width / 2.f, height / 2.f + 2.f});
 
     this->addChild(m_label);
 
