@@ -29,6 +29,7 @@ public:
 
         m_trigger = trigger;
         this->setTitle("Keyboard Trigger");
+        this->setKeyboardEnabled(true);
 
         auto data = kbEnsureData(trigger);
         data->ensurePages();
@@ -310,6 +311,17 @@ public:
         Popup::onExit();
     }
 
+    void keyDown(enumKeyCodes key, double timestamp) override {
+        int code = static_cast<int>(key);
+        if (m_listening && m_listenDelay <= 0.f) {
+            if (kbIsKeyboardKey(code)) {
+                this->captureKey(code);
+                return;
+            }
+        }
+        Popup::keyDown(key, timestamp);
+    }
+
     void captureKey(int code) {
         if (!kbIsKeyboardKey(code)) return;
         log::debug("Key captured: {} ({})", kbKeyName(code), code);
@@ -344,22 +356,6 @@ public:
         if (ret->init(trigger)) { ret->autorelease(); return ret; }
         delete ret;
         return nullptr;
-    }
-};
-
-#include <Geode/modify/CCKeyboardDispatcher.hpp>
-class $modify(CCKeyboardDispatcher) {
-    bool dispatchKeyboardMSG(enumKeyCodes key, bool down, bool repeat, double time) {
-        int code = static_cast<int>(key);
-        if (down) g_kbPressedKeys.insert(code);
-        else g_kbPressedKeys.erase(code);
-
-        if (down && !repeat && g_kbListeningPopup && g_kbListeningPopup->m_listening
-            && g_kbListeningPopup->m_listenDelay <= 0.f) {
-            if (kbIsKeyboardKey(code))
-                g_kbListeningPopup->captureKey(code);
-        }
-        return CCKeyboardDispatcher::dispatchKeyboardMSG(key, down, repeat, time);
     }
 };
 
