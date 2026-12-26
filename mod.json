@@ -9,13 +9,14 @@
 	},
 	"id": "tabz.rusdash",
 	"name": "\u200BRusDash",
-	"version": "v2.0.0",
+	"version": "v2.0.0-beta",
 	"developers": ["Tabz", "CMDs"],
 	"description": "Geode modding GDPS project",
 	"dependencies": {
 		"dasshu.badgified": ">=1.0.5",
 		"bitz.customprofiles": ">=1.1.6-beta.2",
-		"geode.node-ids": ">=v1.25.1"
+		"geode.node-ids": ">=v1.25.1",
+		"dankmeme.globed2": ">=2.0.0"
 	},
 	"incompatibilities": {
 		"km7dev.gdps-swticher": {
