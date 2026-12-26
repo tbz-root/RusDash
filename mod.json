@@ -9,13 +9,13 @@
 	},
 	"id": "tabz.rusdash",
 	"name": "\u200BRusDash",
-	"version": "v1.1.31",
+	"version": "v2.0.0",
 	"developers": ["Tabz", "CMDs"],
 	"description": "Geode modding GDPS project",
 	"dependencies": {
 		"dasshu.badgified": ">=1.0.5",
 		"bitz.customprofiles": ">=1.1.6-beta.2",
-		"geode.node-ids": ">=v1.24.1"
+		"geode.node-ids": ">=v1.25.1"
 	},
 	"incompatibilities": {
 		"km7dev.gdps-swticher": {
@@ -76,7 +76,8 @@
 			"resources/UltimateDestruction.mp3",
 			"resources/lang/*.json",
 			"resources/lang/buttons/*",
-			"resources/levels/*.txt"
+			"resources/levels/*.txt",
+			"resources/icon.ico"
 		]
 	},
 	"api": {

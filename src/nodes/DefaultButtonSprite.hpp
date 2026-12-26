@@ -1,25 +1,26 @@
 #pragma once
 
-#include <Geode/Geode.hpp>
 class DefaultButtonSprite : public cocos2d::CCNode {
 protected:
+    bool init(std::string const& text, std::string const& font, float width, float height, NineSlice* background);
+
+public:
     geode::Ref<geode::NineSlice> m_background;
     geode::Ref<geode::Label> m_label;
 
-    bool init(
-        std::string const& text,
-        std::string const& font,
-        float width,
-        float height,
-        std::string const& texture
-    );
-
-public:
     static DefaultButtonSprite* create(
         std::string const& text,
         std::string const& font,
         float width,
         float height,
-        std::string const& texture
+        std::string const& spriteName
+    );
+
+    static DefaultButtonSprite* createWithSpriteFrameName(
+        std::string const& text,
+        std::string const& font,
+        float width,
+        float height,
+        std::string const& spriteName
     );
 };

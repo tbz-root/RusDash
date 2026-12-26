@@ -32,7 +32,7 @@ bool MenuSongSettingsLayer::init() {
     m_mainLayer->addChild(scroll);
 
     scroll->m_contentLayer->setLayout(ScrollLayer::createDefaultListLayout());
-    scroll->m_contentLayer->addChild(CCLabelBMFont::create("test", "bigFont"));
+    scroll->m_contentLayer->addChild(CCLabelBMFont::create("test", "bigFont.fnt"));
     scroll->m_contentLayer->updateLayout();
 
     return true;

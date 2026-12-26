@@ -415,7 +415,7 @@ class $modify(LevelSelectLayer) {
 #include <Geode/modify/LocalLevelManager.hpp>
 class $modify(LocalLevelManager) {
     std::string getMainLevelString(int id) {
-        asp::fs::Path file = Mod::get()->getResourcesDir() / "levels" / fmt::format("{}.txt", id);
+        asp::fs::Path file = Mod::get()->getResourcesDir() / fmt::format("{}.txt", id);
 
         std::ifstream stream(file.string(), std::ios::binary);
 
