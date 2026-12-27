@@ -1,6 +1,7 @@
 #pragma once
 
-class ToolsLayer : public CCLayer {
+#include "ToolsBaseLayer.hpp"
+class ToolsLayer : public ToolsBaseLayer {
 protected:
     bool init() override;
 
