@@ -4,7 +4,6 @@
 #include <array>
 #include <cstdint>
 #include <cstdio>
-
 namespace rd_crypto {
     class SHA256 {
     public:

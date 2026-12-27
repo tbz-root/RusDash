@@ -6,7 +6,6 @@
 #include <chrono>
 #include <string>
 #include <string_view>
-
 namespace rd_net {
     inline std::string toLowerCopy(std::string_view s) {
         std::string out(s);

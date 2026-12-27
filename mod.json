@@ -1,5 +1,5 @@
 {
-	"geode": "6.1.0",
+	"geode": "6.2.0",
 	"early-load": true,
 	"gd": {
 		"win": "2.2091",
@@ -9,14 +9,14 @@
 	},
 	"id": "tabz.rusdash",
 	"name": "\u200BRusDash",
-	"version": "v2.0.0-beta",
-	"developers": ["Tabz", "CMDs"],
+	"version": "v2.0.0-beta.1",
+	"developers": ["Tabze", "CMDs"],
 	"description": "Geode modding GDPS project",
 	"dependencies": {
 		"dasshu.badgified": ">=1.0.5",
-		"bitz.customprofiles": ">=1.1.6-beta.2",
+		"bitz.customprofiles": ">=1.1.6-beta.3",
 		"geode.node-ids": ">=v1.25.1",
-		"dankmeme.globed2": ">=2.0.0"
+		"dankmeme.globed2": ">=2.3.1"
 	},
 	"incompatibilities": {
 		"km7dev.gdps-swticher": {

@@ -109,4 +109,4 @@ char id=1087    x=338  y=700  width=101  height=97   xoffset=-2   yoffset=-5   x
 char id=1090    x=439  y=700  width=103  height=97   xoffset=-3   yoffset=-5   xadvance=92   page=0    chnl=0 
 char id=1092    x=542  y=700  width=121  height=97   xoffset=-1   yoffset=-5   xadvance=113  page=0    chnl=0 
 char id=1099    x=0    y=700  width=135  height=97   xoffset=-3   yoffset=-5   xadvance=125  page=0    chnl=0 
-char id=8226    x=286  y=797  width=45   height=45   xoffset=-3   yoffset=21   xadvance=35   page=0    chnl=0 
+char id=8226    x=286  y=797  width=45   height=45   xoffset=-3   yoffset=21   xadvance=35   page=0    chnl=0

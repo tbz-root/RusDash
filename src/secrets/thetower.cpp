@@ -1,6 +1,6 @@
 using namespace geode::prelude;
 
-/* #ifdef GEODE_IS_WINDOWS
+#ifdef GEODE_IS_WINDOWS
 #include <Windows.h>
 
 static WNDPROC originalWndProc = nullptr;
@@ -120,4 +120,4 @@ class $modify(LevelAreaInnerLayer) {
             LevelAreaInnerLayer::onNextFloor(sender);
         }
     }
-}; */
+};
