@@ -295,6 +295,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
         }
 
         menu->updateLayout();
+        menu->setScale(0.95f);
         return true;
     }
 
