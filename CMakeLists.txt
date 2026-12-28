@@ -13,11 +13,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-if (WIN32)
-    target_link_libraries(${PROJECT_NAME} dwmapi)
-endif()
-
-if (NOT DEFINED ENV{GEODE_SDK})
+if(NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
 else()
     message(STATUS "Found Geode: $ENV{GEODE_SDK}")
@@ -26,6 +22,7 @@ endif()
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(${PROJECT_NAME})
+
 if(NOT ANDROID AND NOT IOS)
     CPMAddPackage(
         NAME discord-presence
@@ -49,4 +46,41 @@ endif()
 
 if(WIN32)
     target_link_libraries(${PROJECT_NAME} dwmapi)
+
+    # Поддержка двух вариантов раскладки WebView2:
+    # 1) third_party/webview2/include + third_party/webview2/x64
+    # 2) NuGet Microsoft.Web.WebView2 -> third_party/webview2/build/native/...
+    set(WV2_INC_DIR "")
+    set(WV2_LIB_DIR "")
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/include/WebView2.h")
+        set(WV2_INC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/include")
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/build/native/include/WebView2.h")
+        set(WV2_INC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/build/native/include")
+    endif()
+
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(WV2_ARCH "x64")
+    else()
+        set(WV2_ARCH "x86")
+    endif()
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/${WV2_ARCH}/WebView2LoaderStatic.lib")
+        set(WV2_LIB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/${WV2_ARCH}")
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/build/native/${WV2_ARCH}/WebView2LoaderStatic.lib")
+        set(WV2_LIB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/build/native/${WV2_ARCH}")
+    endif()
+
+    if(WV2_INC_DIR AND WV2_LIB_DIR)
+        message(STATUS "RusDash: WebView2 found (${WV2_INC_DIR})")
+        target_include_directories(${PROJECT_NAME} PRIVATE "${WV2_INC_DIR}")
+        target_link_libraries(${PROJECT_NAME}
+            "${WV2_LIB_DIR}/WebView2LoaderStatic.lib"
+            version
+            shlwapi
+        )
+        target_compile_definitions(${PROJECT_NAME} PRIVATE RD_HAS_WEBVIEW2=1)
+    else()
+        message(WARNING "RusDash: WebView2 SDK not found in third_party/webview2; building ToolsLayer without embedded WebView2")
+    endif()
 endif()

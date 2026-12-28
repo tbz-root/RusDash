@@ -104,6 +104,7 @@ class $modify(EffectGameObject) {
 
 		if (auto* title = main->getChildByType<CCLabelBMFont>(0)) {
 			title->setString("Button");
+			title->setScale(0.75f);
 		}
 
 		if (auto* n = main->getChildByType<CCLabelBMFont>(1)) n->setVisible(false);
@@ -118,34 +119,41 @@ class $modify(EffectGameObject) {
 
 		auto* data = getStore(obj);
 
-		auto* activate = TextInput::create(52.f, "ID");
+		auto applyLabelScale = [](TextInput* input, float scale) {
+			if (!input) return;
+			input->setScale(0.92f);
+			for (auto* child : CCArrayExt<CCNode*>(input->getChildren())) {
+				if (auto* lbl = typeinfo_cast<CCLabelBMFont*>(child)) {
+					lbl->setScale(scale);
+				}
+			}
+		};
 
+		auto* activate = TextInput::create(56.f, "ID");
 		activate->setCommonFilter(CommonFilter::Uint);
 		activate->setLabel("Activate");
 		activate->setString(utils::numToString(data->getInt("activate")));
-		activate->setPositionY(95.f);
+		activate->setPosition({ 0.f, 110.f });
 		activate->setCallback([obj](std::string const& str) { getStore(obj)->setInt("activate", utils::numFromString<int>(str).unwrapOr(0)); });
-
+		applyLabelScale(activate, 0.52f);
 		menu->addChild(activate);
 
-		auto* selected = TextInput::create(54.f, "ID");
-
+		auto* selected = TextInput::create(56.f, "ID");
 		selected->setCommonFilter(CommonFilter::Uint);
 		selected->setLabel("Selected");
 		selected->setString(utils::numToString(data->getInt("selected")));
-		selected->setPosition({ -95.f, 77.f });
+		selected->setPosition({ -95.f, 65.f });
 		selected->setCallback([obj](std::string const& str) { getStore(obj)->setInt("selected", utils::numFromString<int>(str).unwrapOr(0)); });
-
+		applyLabelScale(selected, 0.52f);
 		menu->addChild(selected);
 
-		auto* unselected = TextInput::create(48.f, "ID");
-
+		auto* unselected = TextInput::create(56.f, "ID");
 		unselected->setCommonFilter(CommonFilter::Uint);
 		unselected->setLabel("Unselected");
 		unselected->setString(utils::numToString(data->getInt("unselected")));
-		unselected->setPosition({ 95.f, 77.f });
+		unselected->setPosition({ 95.f, 65.f });
 		unselected->setCallback([obj](std::string const& str) { getStore(obj)->setInt("unselected", utils::numFromString<int>(str).unwrapOr(0)); });
-
+		applyLabelScale(unselected, 0.52f);
 		menu->addChild(unselected);
 	}
 

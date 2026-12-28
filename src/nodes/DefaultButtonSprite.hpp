@@ -2,7 +2,7 @@
 
 class DefaultButtonSprite : public cocos2d::CCNode {
 protected:
-    bool init(std::string const& text, std::string const& font, float width, float height, NineSlice* background);
+    bool init(std::string const& text, std::string const& font, float width, float height, geode::NineSlice* background);
 
 public:
     geode::Ref<geode::NineSlice> m_background;

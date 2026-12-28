@@ -61,9 +61,7 @@ public:
         m_mainLayer->addChild(listCtrl);
 
         auto plusSpr = CCSprite::createWithSpriteFrameName("GJ_plusBtn_001.png");
-
         plusSpr->setScale(0.55f);
-
         auto addBtn = CCMenuItemExt::createSpriteExtra(plusSpr, [this](CCMenuItem*) {
             if (auto d = kbGetData(m_trigger)) {
                 d->pages.push_back(KeyboardBinding{});
@@ -72,16 +70,12 @@ public:
                 this->loadPageToFields();
             }
         });
-
         addBtn->setID("page-add-btn"_spr);
         addBtn->setPosition({-48.f, 0.f});
-
         listCtrl->addChild(addBtn);
 
         auto trashSpr = CCSprite::createWithSpriteFrameName("GJ_trashBtn_001.png");
-
         trashSpr->setScale(0.7f);
-
         auto delBtn = CCMenuItemExt::createSpriteExtra(trashSpr, [this](CCMenuItem*) {
             if (auto d = kbGetData(m_trigger)) {
                 if (d->pages.size() <= 1) return;
@@ -91,10 +85,8 @@ public:
                 this->loadPageToFields();
             }
         });
-
         delBtn->setID("page-del-btn"_spr);
         delBtn->setPosition({-16.f, 0.f});
-
         listCtrl->addChild(delBtn);
 
         auto upSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
@@ -165,13 +157,11 @@ public:
         m_listenBtn->setPosition({0.f, 35.f});
 
         auto editMenu = CCMenu::create();
-
         editMenu->setPosition({0.f, 0.f});
         editBox->addChild(editMenu);
         editMenu->addChild(m_listenBtn);
 
         auto groupTitle = CCLabelBMFont::create("Group:", "bigFont.fnt");
-
         groupTitle->setScale(0.4f);
         groupTitle->setPosition({-90.f, -5.f});
         editBox->addChild(groupTitle);
@@ -191,7 +181,6 @@ public:
         editBox->addChild(m_groupInput);
 
         auto modeTitle = CCLabelBMFont::create("Mode:", "bigFont.fnt");
-
         modeTitle->setScale(0.4f);
         modeTitle->setPosition({-90.f, -45.f});
         editBox->addChild(modeTitle);
@@ -214,7 +203,6 @@ public:
                 }
             }
         );
-
         modeBtn->setPosition({70.f, -45.f});
         editMenu->addChild(modeBtn);
 
@@ -228,7 +216,7 @@ public:
     std::string pagePreview(KeyboardBinding const& b) {
         std::string key = kbKeyName(b.keyCode);
         std::string mode = b.activateOnHold ? "Hold" : "Press";
-        return fmt::format("{} → G{} ({})", key, b.targetGroup, mode);
+        return fmt::format("{} -> G{} ({})", key, b.targetGroup, mode);
     }
 
     void rebuildList() {
@@ -252,7 +240,6 @@ public:
             bool selected = (int)i == m_page;
             auto label = CCLabelBMFont::create(pagePreview(d->pages[i]).c_str(), "chatFont.fnt");
             label->setScale(0.4f);
-            label->setAnchorPoint({0.f, 0.5f});
             if (selected) label->setColor({100, 255, 100});
 
             auto item = CCMenuItemExt::createSpriteExtra(label, [this, i](CCMenuItem*) {
@@ -261,7 +248,10 @@ public:
                 this->loadPageToFields();
             });
             item->m_animationEnabled = false;
-            item->setPosition({10.f, totalH - 10.f - i * cellH - cellH * 0.5f});
+            item->setContentSize({150.f, cellH - 4.f});
+            item->setPosition({85.f, totalH - 5.f - (i + 0.5f) * cellH});
+            label->setAnchorPoint({0.5f, 0.5f});
+            label->setPosition(item->getContentSize() * 0.5f);
             m_listMenu->addChild(item);
         }
 
@@ -482,7 +472,7 @@ class $modify(GJBaseGameLayer) {
             if (b.activateOnHold) {
                 if (pressed) {
                     if (!b.wasPressed) {
-                        log::debug("HOLD start [page {}]: {} → group {}",
+                        log::debug("HOLD start [page {}]: {} -> group {}",
                             data->currentPage, kbKeyName(b.keyCode), b.targetGroup);
                         this->spawnGroup(b.targetGroup, false, 0.0, std::vector<int>(), -1, -1);
                         fired = true;
@@ -492,7 +482,7 @@ class $modify(GJBaseGameLayer) {
                 b.wasPressed = pressed;
             } else {
                 if (pressed && !b.wasPressed) {
-                    log::debug("PRESS [page {}]: {} → group {}", data->currentPage, kbKeyName(b.keyCode), b.targetGroup);
+                    log::debug("PRESS [page {}]: {} -> group {}", data->currentPage, kbKeyName(b.keyCode), b.targetGroup);
                     this->spawnGroup(b.targetGroup, false, 0.0, std::vector<int>(), -1, -1);
                     this->toggleGroup(b.targetGroup, true);
                     fired = true;

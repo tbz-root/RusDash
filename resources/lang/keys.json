@@ -1,14 +1,10 @@
 {
     "LevelSearchLayer": {
         "search.quick-placeholder": {
-            "text": "Enter a level, user or id",
-            "parent": "search-bar",
-            "maxWidth": 210
+            "text": "Enter a level, user or id"
         },
         "searchlist.quick-placeholder": {
-            "text": "Enter a list or id",
-            "parent": "search-bar",
-            "maxWidth": 210
+            "text": "Enter a list or id"
         },
         "search.quick-search-label": {
             "text": "Quick Search",
@@ -313,10 +309,10 @@
             "maxWidth": 85
         },
         "levels.info": {
-            "text": "A level rewards Stars if it is rated by RobTop. For\nunrated levels, the difficulty face is set by\ncommunity votes on each level's page. This is also\nhow Demon difficulties are decided.\nUsernames are gold for registered users and green for\nunregistered users. A song is blue if it is official\nand pink if it is custom."
+            "text": "A level rewards Stars if it is rated by RobTop. For\nunrated levels, the difficulty face is set by community\nvotes on each level's page. This is also how Demon\ndifficulties are decided.\nUsernames are gold for registered users and green for\nunregistered users. A song is blue if it is official and pink\nif it is custom."
         },
         "mappacks.info": {
-            "text": "Map Packs are collections of 3 rated levels of\nsimilar difficulty set by RobTop. Once completed,\nthey reward Stars and Secret Coins."
+            "text": "Map Packs are collections of 3 rated levels of similar\ndifficulty set by RobTop. Once completed, they reward\nStars and Secret Coins."
         },
         "news.openlink.alert.mtitle": {
             "text": "Open Link"
@@ -583,10 +579,7 @@
         "maxWidth": 120
     },
     "newgrounds": {
-        "text": "Visit Newgrounds to find awesome "
-    },
-    "newgrounds1": {
-        "text": "music?"
+        "text": "Visit Newgrounds to find awesome music?"
     },
     "NewsPopup": {
         "news": {
@@ -692,7 +685,7 @@
         "text": "Top 100"
     },
     "top100.leaderboard.info": {
-        "text": "The Top 100 leaderboard shows the players with the\nmost Stars in the game. Players must be manually\nwhitelisted by a Leaderboard Moderator to appear\nhere, ensuring legitimate rankings."
+        "text": "The Top 100 leaderboard shows the players with the\nmost Stars in the game. Players must be manually\nwhitelisted by a Leaderboard Moderator to appear here,\nensuring legitimate rankings."
     },
     "FriendsProfilePage": {
         "friends": {
@@ -707,13 +700,13 @@
         }
     },
     "friends.leaderboard.info": {
-        "text": "The Friends leaderboard shows your friends in order\nof Stars."
+        "text": "The Friends leaderboard shows your friends in order of\nStars."
     },
     "global": {
         "text": "Global"
     },
     "global.leaderboard.info": {
-        "text": "The Global leaderboard shows players in order of\nStars.\nPlayers banned by Leaderboard Moderators are\nexcluded."
+        "text": "The Global leaderboard shows players in order of Stars.\nPlayers banned by Leaderboard Moderators are\nexcluded."
     },
     "creators": {
         "text": "Creators"
@@ -732,7 +725,7 @@
         "text": "Quests"
     },
     "quests.info": {
-        "text": "Quests are small daily challenges that give rewards. The type\nof quest is decided randomly. You can have maximum 3 active\nand 3 queued at a time. Queued quests are indicated by dots to\nthe right of a quest."
+        "text": "Quests are small daily challenges that give rewards. The type of\nquest is decided randomly. You can have maximum 3 active and\n3 queued at a time. Queued quests are indicated by dots to the\nright of a quest."
     },
     "quests.time": {
         "text": "New quests in",
@@ -751,25 +744,25 @@
         "text": "The Safe"
     },
     "safe.info": {
-        "text": "Every past Daily, Weekly, and Event level.\nSafe: Unlock a past level with Demon Keys and play\nit as it originally appeared. Dailies give Stars only,\nwith no diamonds or orbs. Weekly and Event levels\nstill give their chest rewards.\nCheck: Show only levels you have not beaten.\nClock: Play levels as normal online levels."
+        "text": "Every past Daily, Weekly, and Event level.\nSafe: Unlock a past level with Demon Keys and play it\nas it originally appeared. Dailies give Stars only, with no\ndiamonds or orbs. Weekly and Event levels still give\ntheir chest rewards.\nCheck: Show only levels you have not beaten.\nClock: Play levels as normal online levels."
     },
     "gauntlets": {
         "text": "Gauntlets"
     },
     "gauntlets.info": {
-        "text": "Gauntlets are themed collections of 5 rated levels\nthat give a special reward once beaten. They are made\nby RobTop based on which levels fit the theme or\nthrough official creator contests. Follow RobTop on\nsocial media to be notified about future contests!"
+        "text": "Gauntlets are themed collections of 5 rated levels that\ngive a special reward once beaten. They are made by\nRobTop based on which levels fit the theme or through\nofficial creator contests. Follow RobTop on social media\nto be notified about future contests!"
     },
     "featured": {
         "text": "Featured"
     },
     "featured.info": {
-        "text": "Levels on this list have been rated and featured by\nRobTop. The extra visual around the difficulty face\nindicates how much he likes a specific level. In\norder of increasing quality:\nFeatured, Epic, Legendary, and Mythic."
+        "text": "Levels on this list have been rated and featured by\nRobTop. The extra visual around the difficulty face\nindicates how much he likes a specific level. In order of\nincreasing quality:\nFeatured, Epic, Legendary, and Mythic."
     },
     "lists": {
         "text": "Top Lists"
     },
     "lists.info": {
-        "text": "These lists have been rated by RobTop. The rewards\nfor each one are also decided by him and are\nvariable from list to list. Note that rated lists can\nonly be Featured and do not reward Creator Points."
+        "text": "These lists have been rated by RobTop. The rewards for\neach one are also decided by him and are variable from\nlist to list. Note that rated lists can only be Featured and\ndo not reward Creator Points."
     },
     "soundtrack": {
         "text": "Soundtrack"
@@ -822,7 +815,7 @@
     "list.remove.server.title": "Remove Server List",
     "list.remove.server.info": "Do you want to delete this list from the\nserver? (Your list will no longer be available online)",
     "list": "Lists",
-    "lists.info.desc": "A list may have rewards if it is rated by RobTop. The\ndifficulty face is manually set by the creator of the\nlist.\nUsernames are gold for registered users and green for\nunregistered users. A song is blue if it is official\nand pink if it is custom.",
+    "lists.info.desc": "A list may have rewards if it is rated by RobTop. The\ndifficulty face is manually set by the creator of the list.\nUsernames are gold for registered users and green for\nunregistered users. A song is blue if it is official and pink\nif it is custom.",
     "popup.report.word": "Report",
     "popup.report.select.name": "Select one or more reasons:",
     "popup.report.inapproptiate": "Inappropriate Content",
@@ -1094,5 +1087,8 @@
     },
     "goto.folder": {
         "text": "Go to Folder"
+    },
+    "sure.quit": {
+        "text": "Are you sure you want to quit?"
     }
 }

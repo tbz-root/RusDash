@@ -171,7 +171,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
             vsBtn->removeFromParent();
 
             auto vsSpr = CCSprite::createWithSpriteFrameName("GJ_versusBtn_001.png");
-            vsSpr->setScale(0.8f);
+            vsSpr->setScale(0.75f);
 
             auto newVsBtn = CCMenuItemExt::createSpriteExtra(vsSpr, [](CCMenuItem*) {
                 checkAndOpenGlobed(true);
@@ -182,7 +182,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
         }
 
         auto toolsSprite = CCSprite::createWithSpriteFrameName("RD_toolsBtn_001.png"_spr);
-        toolsSprite->setScale(0.8f);
+        toolsSprite->setScale(0.75f);
         
         auto toolsButton = CCMenuItemSpriteExtra::create(
             toolsSprite,
@@ -196,7 +196,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
         menu->addChild(toolsButton);
 
         auto demonListSprite = CCSprite::createWithSpriteFrameName("RD_demonBtn_001.png"_spr);
-        demonListSprite->setScale(0.8f);
+        demonListSprite->setScale(0.75f);
         
         auto demonListButton = CCMenuItemSpriteExtra::create(
             demonListSprite,
