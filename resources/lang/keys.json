@@ -194,10 +194,6 @@
             "text": "Rate",
             "maxWidth": 82
         },
-        "settings.parent.button": {
-            "text": "Parent",
-            "maxWidth": 82
-        },
         "settings.help.button": {
             "text": "Help",
             "maxWidth": 82
@@ -390,10 +386,6 @@
         "smag": {
             "text": "Success! Moderator access granted."
         }
-    },
-    "pccc": {
-        "text": "Parental Control",
-        "maxWidth": 150
     },
     "htp.t1": {
         "text": "Tap the screen to jump. "

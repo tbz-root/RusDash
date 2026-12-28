@@ -107,5 +107,5 @@ char id=1087    x=64	y=304	width=27	height=34	xoffset=0	yoffset=28	xadvance=24	 
 char id=1090    x=334	y=218	width=43	height=42	xoffset=-1	yoffset=26	xadvance=37	  page=0    chnl=0 
 char id=1092    x=374	y=168	width=34	height=46	xoffset=-2	yoffset=26	xadvance=28	  page=0    chnl=0 
 char id=1099    x=298	y=218	width=37	height=42	xoffset=-2	yoffset=22	xadvance=30	  page=0    chnl=0 
-char id=8226    x=229	y=304	width=30	height=26	xoffset=0	yoffset=24	xadvance=20	  page=0    chnl=0 
+char id=8226    x=229	y=304	width=30	height=26	xoffset=0	yoffset=24	xadvance=20	  page=0    chnl=0 ы
 kernings count=0
