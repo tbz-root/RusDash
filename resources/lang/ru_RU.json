@@ -147,7 +147,7 @@
     "fix": "Фикс",
     "wr": "Размер окна",
     "tq": "Качество",
-    "newgrounds": "Открыть Newgrounds, чтобы найти ",
+    "newgrounds": "Открыть Newgrounds, чтобы найти музыку?",
     "newgrounds1": "музыку?",
     "news": "Новости",
     "ls": "Статы уровня",
@@ -384,5 +384,6 @@
     "settings.account.help": "Помощь",
     "settings.account.register": "Регистрация",
     "settings.account.not-logged-in": "Вы не вошли в аккаунт",
-    "settings.account.not-logged-in.info": "Создайте аккаунт, чтобы сохранять\nи загружать прогресс из серверов"
+    "settings.account.not-logged-in.info": "Создайте аккаунт, чтобы сохранять\nи загружать прогресс из серверов",
+    "sure.quit": "Уверены, что хотите <cr>закрыть игру</c>?"
 }

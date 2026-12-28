@@ -511,21 +511,21 @@ protected:
 		m_pageInfo = CCLabelBMFont::create("Page 1", "bigFont.fnt");
 		m_pageInfo->setID("page-info-label"_spr);
 		m_pageInfo->setScale(0.35f);
-		m_pageInfo->setPosition({0.f, 110.f});
+		m_pageInfo->setPosition({0.f, 112.f});
 
 		m_editBox->addChild(m_pageInfo);
 
 		auto typeMenu = CCMenu::create();
 
 		typeMenu->setID("type-menu"_spr);
-		typeMenu->setPosition({0.f, 85.f});
+		typeMenu->setPosition({0.f, 88.f});
 
 		m_editBox->addChild(typeMenu);
 
 		m_typeLabel = CCLabelBMFont::create("Dialog", "bigFont.fnt");
 		m_typeLabel->setID("type-label"_spr);
 		m_typeLabel->setScale(0.4f);
-		m_typeLabel->setPosition({0.f, 85.f});
+		m_typeLabel->setPosition({0.f, 88.f});
 
 		m_editBox->addChild(m_typeLabel);
 
@@ -579,19 +579,19 @@ protected:
 			return lab;
 		};
 
-		m_h1 = mkHint(55.f, "hint-1"_spr);
-		m_h2 = mkHint(15.f, "hint-2"_spr);
-		m_h3 = mkHint(-25.f, "hint-3"_spr);
-		m_h4 = mkHint(-65.f, "hint-4"_spr);
+		m_h1 = mkHint(68.f, "hint-1"_spr);
+		m_h2 = mkHint(28.f, "hint-2"_spr);
+		m_h3 = mkHint(-24.f, "hint-3"_spr);
+		m_h4 = mkHint(-62.f, "hint-4"_spr);
 
 		auto mkIn = [this, noNl, withNl](float y, bool multi, const char* id) {
-			auto inp = TextInput::create(220.f, "...", "chatFont.fnt");
+			auto inp = TextInput::create(210.f, "...", "chatFont.fnt");
 			inp->setID(id);
 			inp->setFilter(multi ? withNl : noNl);
 			inp->setPosition({0.f, y});
 			inp->setUserObject("no-parse", CCNode::create());
 			if (multi) {
-				inp->getBGSprite()->setContentHeight(70.f);
+				inp->getBGSprite()->setContentHeight(58.f);
 				if (auto* label = inp->getContentLabel()) {
 					label->setMaxWidth(inp->getContentWidth() - 20.f);
 				}
@@ -601,20 +601,20 @@ protected:
 			return inp;
 		};
 		
-		m_f1 = mkIn(40.f, false, "field-1"_spr);
-		m_f2 = mkIn(-5.f, true, "field-2"_spr);
-		m_f3 = mkIn(-50.f, false, "field-3"_spr);
-		m_f4 = mkIn(-90.f, false, "field-4"_spr);
+		m_f1 = mkIn(52.f, false, "field-1"_spr);
+		m_f2 = mkIn(8.f, true, "field-2"_spr);
+		m_f3 = mkIn(-40.f, false, "field-3"_spr);
+		m_f4 = mkIn(-78.f, false, "field-4"_spr);
 
 		auto pickMenu = CCMenu::create();
 
 		pickMenu->setID("icon-bg-menu"_spr);
-		pickMenu->setPosition({0.f, -70.f});
+		pickMenu->setPosition({0.f, -98.f});
 		m_editBox->addChild(pickMenu);
 
-		auto iconNode = makeSpr("dialogIconInterface_none.png"_spr, 40.f);
+		auto iconNode = makeSpr("dialogIconInterface_none.png"_spr, 34.f);
 		
-		if (!iconNode) iconNode = makeSpr("dialogIcon_001.png", 40.f);
+		if (!iconNode) iconNode = makeSpr("dialogIcon_001.png", 34.f);
 		m_iconBtn = CCMenuItemExt::createSpriteExtra(iconNode ? (CCNode*)iconNode : CCNode::create(), [this](CCMenuItem*) {
 			this->openIconModePicker();
 		});
@@ -622,7 +622,7 @@ protected:
 		m_iconBtn->setPosition({-28.f, 0.f});
 		pickMenu->addChild(m_iconBtn);
 
-		auto bgNode = makeSpr("GJ_square01.png", 40.f);
+		auto bgNode = makeSpr("GJ_square01.png", 34.f);
 
 		m_bgBtn = CCMenuItemExt::createSpriteExtra(bgNode ? (CCNode*)bgNode : CCNode::create(), [this](CCMenuItem*) {
 			if (auto p = DialogBgPickerPopup::create(m_bg, [this](int picked) {
@@ -714,7 +714,7 @@ protected:
 
 	void refreshIconButton() {
 		if (!m_iconBtn) return;
-		constexpr float kSz = 40.f;
+		constexpr float kSz = 34.f;
 		CCSprite* spr = nullptr;
 		if (m_iconMode == 2 && !m_rawIcon.empty()) {
 			std::string b64 = m_rawIcon;
@@ -916,7 +916,7 @@ protected:
 	void refreshBgButton() {
 		if (!m_bgBtn) return;
 		auto name = fmt::format("GJ_square0{}.png", m_bg);
-		auto spr = makeSpr(name.c_str(), 40.f);
+		auto spr = makeSpr(name.c_str(), 34.f);
 		fitBtnToSprite(m_bgBtn, spr);
 		m_bgBtn->setVisible(curType() == "text");
 	}
@@ -925,10 +925,15 @@ protected:
 		if (!m_scroll) return;
 		m_scroll->m_contentLayer->removeAllChildren();
 		auto& lines = m_root["lines"].asArray().unwrap();
-		float y = 0.f;
-		float rowH = 28.f;
+		constexpr float rowH = 28.f;
+		float totalH = std::max(210.f, lines.size() * rowH);
+
 		auto menu = CCMenu::create();
+		menu->setAnchorPoint({0.f, 0.f});
+		menu->ignoreAnchorPointForPosition(false);
 		menu->setPosition({0.f, 0.f});
+		menu->setContentSize({170.f, totalH});
+
 		for (int i = 0; i < (int)lines.size(); i++) {
 			auto preview = pagePreview(lines[i]);
 			bool selected = (i == m_page);
@@ -941,13 +946,10 @@ protected:
 				this->rebuildList();
 			});
 			item->setID(("page-item-" + std::to_string(i)).c_str());
-			item->setPosition({85.f, -y - rowH / 2.f});
+			item->setPosition({85.f, totalH - (i + 0.5f) * rowH});
 			menu->addChild(item);
-			y += rowH;
 		}
-		menu->setContentSize({170.f, std::max(y, 210.f)});
-		menu->setPosition({0.f, std::max(y, 210.f)});
-		m_scroll->m_contentLayer->setContentSize({170.f, std::max(y, 210.f)});
+		m_scroll->m_contentLayer->setContentSize({170.f, totalH});
 		m_scroll->m_contentLayer->addChild(menu);
 		m_scroll->scrollToTop();
 	}
@@ -967,8 +969,83 @@ public:
 
 class DialogTriggerPopup : public TriggerTemplatePopup {
 protected:
+	static void placeInParent(CCNode* node, CCNode* targetParent, CCPoint mainLayerPos, CCNode* mainLayer) {
+		if (!node || !targetParent || !mainLayer) return;
+		auto worldPos = mainLayer->convertToWorldSpace(mainLayerPos);
+		node->setPosition(targetParent->convertToNodeSpace(worldPos));
+	}
+
+	void layoutDialogPopup() {
+		if (!m_mainLayer || !m_buttonMenu) return;
+		auto win = m_mainLayer->getContentSize();
+
+		if (m_title) {
+			m_title->setAnchorPoint({0.5f, 0.5f});
+			m_title->setPosition({win.width * 0.5f, win.height - 24.f});
+		}
+
+		if (auto pagesBtn = m_buttonMenu->getChildByID("edit-pages-btn"_spr)) {
+			pagesBtn->setScale(0.85f);
+			placeInParent(pagesBtn, m_buttonMenu, {win.width * 0.5f, win.height * 0.5f + 26.f}, m_mainLayer);
+		}
+		if (auto runBtn = m_buttonMenu->getChildByID("run-btn"_spr)) {
+			runBtn->setScale(0.85f);
+			placeInParent(runBtn, m_buttonMenu, {win.width * 0.5f, win.height * 0.5f - 26.f}, m_mainLayer);
+		}
+		if (m_okBtn) {
+			placeInParent(m_okBtn, m_buttonMenu, {win.width * 0.5f, 42.f}, m_mainLayer);
+		}
+
+		const float toggleX = 64.f;
+		const float touchY = 42.f;
+		const float spawnY = 78.f;
+		if (m_touchToggle) {
+			m_touchToggle->setScale(0.68f);
+			placeInParent(m_touchToggle, m_touchToggle->getParent(), {toggleX, touchY}, m_mainLayer);
+		}
+		if (m_spawnToggle) {
+			m_spawnToggle->setScale(0.68f);
+			placeInParent(m_spawnToggle, m_spawnToggle->getParent(), {toggleX, spawnY}, m_mainLayer);
+		}
+		for (auto* child : CCArrayExt<CCNode*>(m_mainLayer->getChildren())) {
+			auto* lbl = typeinfo_cast<CCLabelBMFont*>(child);
+			if (!lbl || lbl == m_title) continue;
+			std::string txt = lbl->getString();
+			if (txt == "Touch Trigger" || txt == "T.TOUCH" || txt == "Touch\nTrigger") {
+				lbl->setAnchorPoint({0.f, 0.5f});
+				lbl->setScale(0.32f);
+				placeInParent(lbl, m_mainLayer, {toggleX + 18.f, touchY}, m_mainLayer);
+			} else if (txt == "Spawn Trigger" || txt == "T.SPAWN" || txt == "Spawn\nTrigger") {
+				lbl->setAnchorPoint({0.f, 0.5f});
+				lbl->setScale(0.32f);
+				placeInParent(lbl, m_mainLayer, {toggleX + 18.f, spawnY}, m_mainLayer);
+			}
+		}
+		if (m_multiTriggerContainer) {
+			bool showMulti = (m_touchToggle && m_touchToggle->isToggled()) ||
+				(m_spawnToggle && m_spawnToggle->isToggled());
+			for (auto* node : CCArrayExt<CCNode*>(m_multiTriggerContainer)) {
+				node->setVisible(showMulti);
+				if (auto* tog = typeinfo_cast<CCMenuItemToggler*>(node)) {
+					tog->setScale(0.68f);
+					placeInParent(tog, tog->getParent(), {win.width - 96.f, 42.f}, m_mainLayer);
+				} else if (auto* lbl = typeinfo_cast<CCLabelBMFont*>(node)) {
+					lbl->setAnchorPoint({0.f, 0.5f});
+					lbl->setScale(0.32f);
+					placeInParent(lbl, lbl->getParent(), {win.width - 74.f, 42.f}, m_mainLayer);
+				}
+			}
+		}
+	}
+
 	bool setup() override {
-		auto pagesBtn = CCMenuItemExt::createSpriteExtra(ButtonSprite::create("Edit Pages", "bigFont.fnt", "GJ_button_01.png", 0.6f), [this](CCMenuItem*) {
+		if (m_buttonMenu) {
+			m_buttonMenu->setZOrder(10);
+		}
+
+		auto pagesBtn = CCMenuItemExt::createSpriteExtra(
+			ButtonSprite::create("Edit Pages", "bigFont.fnt", "GJ_button_01.png", 0.55f),
+			[this](CCMenuItem*) {
 				if (auto data = typeinfo_cast<CCNode*>(m_trigger->getUserObject("data"_spr))) {
 					if (auto p = DialogPagesPopup::create(data)) {
 						p->show();
@@ -976,24 +1053,19 @@ protected:
 				}
 			}
 		);
-
 		pagesBtn->setID("edit-pages-btn"_spr);
-		pagesBtn->setPosition({0.f, 40.f});
-
 		m_buttonMenu->addChild(pagesBtn);
 
 		auto run = CCMenuItemExt::createSpriteExtra(
-			ButtonSprite::create("RUN"),
+			ButtonSprite::create("RUN", "bigFont.fnt", "GJ_button_02.png", 0.5f),
 			[this](CCMenuItem*) {
 				m_trigger->triggerObject(GameManager::get()->m_gameLayer, 0, nullptr);
 			}
 		);
-
 		run->setID("run-btn"_spr);
-		run->setPosition({66.f, 0.f});
-
 		m_buttonMenu->addChild(run);
 
+		this->layoutDialogPopup();
 		return true;
 	}
 
@@ -1047,10 +1119,10 @@ class $modify(DialogLayer) {
 		int characterFrame = 0;
 		bool hadCharacterFrame = false;
 		std::optional<GLuint> opacity = std::nullopt;
-		;; std::optional<float> scale = std::nullopt;
-		;;;;; std::optional<float> px = std::nullopt;
-		;;;;; std::optional<float> py = std::nullopt;
-		;; std::optional<int> animate = std::nullopt;
+		std::optional<float> scale = std::nullopt;
+		std::optional<float> px = std::nullopt;
+		std::optional<float> py = std::nullopt;
+		std::optional<int> animate = std::nullopt;
 
 		std::map<DialogObject*, std::string> m_rawIcons;
 		std::map<DialogObject*, int> m_bgs;
@@ -1265,7 +1337,7 @@ class $modify(DialogLayer) {
 								if (chr.empty()) chr = " ";
 								if (frame <= 0) frame = 1;
 
-								log::debug("rawIcon present → characterFrame={}", frame);
+								log::debug("rawIcon present -> characterFrame={}", frame);
 							}
 
 							int bg = 1;
@@ -1667,7 +1739,13 @@ class $modify(DialogLayer) {
 	}
 
 	void displayDialogObject(DialogObject * object) {
-		if (typeinfo_cast<Delegate*>(m_delegate)) MyTextArea::ForceWidth = 340.f;
+		struct ForceWidthGuard {
+			float prev;
+			ForceWidthGuard(float w) : prev(MyTextArea::ForceWidth) { MyTextArea::ForceWidth = w; }
+			~ForceWidthGuard() { MyTextArea::ForceWidth = prev; }
+		};
+		ForceWidthGuard guard(typeinfo_cast<Delegate*>(m_delegate) ? 340.f : 0.f);
+
 		if (getUserObject("call-org-display") == object) {
 			DialogLayer::displayDialogObject(object);
 			applyCustomIcon(object);
@@ -1681,9 +1759,6 @@ class $modify(DialogLayer) {
 					}
 				})
 			));
-
-			MyTextArea::ForceWidth = false;
-
 			return;
 		}
 		if (processDialogObject(object)) {
@@ -1703,8 +1778,6 @@ class $modify(DialogLayer) {
 				})
 			));
 		}
-
-		MyTextArea::ForceWidth = false;
 	};
 
 	void applyDialogBg(DialogObject* object) {

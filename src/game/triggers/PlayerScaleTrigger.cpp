@@ -69,41 +69,196 @@ protected:
     CCMenuItemToggler* m_p2Toggle = nullptr;
     CCMenuItemToggler* m_relativeToggle = nullptr;
 
+    static void placeInParent(CCNode* node, CCNode* targetParent, CCPoint mainLayerPos, CCNode* mainLayer) {
+        if (!node || !targetParent || !mainLayer) return;
+        auto worldPos = mainLayer->convertToWorldSpace(mainLayerPos);
+        node->setPosition(targetParent->convertToNodeSpace(worldPos));
+    }
+
+    void layoutPlayerScalePopup() {
+        if (!m_mainLayer) return;
+        auto win = m_mainLayer->getContentSize();
+        float cx = win.width * 0.5f;
+
+        if (m_title) {
+            m_title->ignoreAnchorPointForPosition(false);
+            m_title->setAnchorPoint({ 0.5f, 0.5f });
+            m_title->setPosition({ cx, win.height - 24.f });
+        }
+
+        // Center Scale X / Scale Y symmetrically around cx with safe margin from right edge
+        float inputOffsetX = std::min(115.f, win.width * 0.23f);
+        if (m_scaleXInput) {
+            m_scaleXInput->setAnchorPoint({ 0.5f, 0.5f });
+            m_scaleXInput->setPosition({ cx - inputOffsetX, win.height - 118.f });
+        }
+        if (m_scaleYInput) {
+            m_scaleYInput->setAnchorPoint({ 0.5f, 0.5f });
+            m_scaleYInput->setPosition({ cx + inputOffsetX, win.height - 118.f });
+        }
+        if (m_durationInput) {
+            m_durationInput->setAnchorPoint({ 0.5f, 0.5f });
+            m_durationInput->setPosition({ cx, win.height - 184.f });
+        }
+
+        if (auto* row = m_mainLayer->getChildByID("player-scale-toggles"_spr)) {
+            row->setPosition({ cx, 84.f });
+        }
+
+        const float bottomY = 34.f;
+        if (m_buttonMenu) {
+            m_buttonMenu->setZOrder(10);
+            if (m_okBtn) {
+                placeInParent(m_okBtn, m_buttonMenu, { cx, bottomY }, m_mainLayer);
+            }
+        }
+
+        if (m_touchToggle) {
+            m_touchToggle->setVisible(false);
+        }
+
+        CCLabelBMFont* spawnLbl = nullptr;
+        for (auto* child : CCArrayExt<CCNode*>(m_mainLayer->getChildren())) {
+            auto* lbl = typeinfo_cast<CCLabelBMFont*>(child);
+            if (!lbl || lbl == m_title) continue;
+            std::string txt = lbl->getString();
+            if (txt == "Touch Trigger" || txt == "T.TOUCH" || txt == "Touch\nTrigger") {
+                lbl->setVisible(false);
+            } else if (txt == "Spawn Trigger" || txt == "T.SPAWN" || txt == "Spawn\nTrigger") {
+                spawnLbl = lbl;
+            }
+        }
+
+        // Spawn Trigger to the left of OK button
+        const float leftX = std::max(44.f, cx - 135.f);
+        if (m_spawnToggle) {
+            m_spawnToggle->setVisible(true);
+            m_spawnToggle->setScale(0.60f);
+            placeInParent(m_spawnToggle, m_spawnToggle->getParent(), { leftX, bottomY }, m_mainLayer);
+            if (spawnLbl) {
+                float togW = m_spawnToggle->getContentSize().width * m_spawnToggle->getScale();
+                spawnLbl->setAnchorPoint({ 0.f, 0.5f });
+                spawnLbl->setScale(0.28f);
+                spawnLbl->setVisible(true);
+                placeInParent(spawnLbl, m_mainLayer, { leftX + togW * 0.5f + 8.f, bottomY }, m_mainLayer);
+            }
+        }
+
+        // Multi Trigger to the right of OK button (inside m_mainLayer bounds)
+        if (m_multiTriggerContainer) {
+            bool showMulti = m_spawnToggle && m_spawnToggle->isToggled();
+            CCMenuItemToggler* multiTog = nullptr;
+            CCLabelBMFont* multiLbl = nullptr;
+            for (auto* node : CCArrayExt<CCNode*>(m_multiTriggerContainer)) {
+                node->setVisible(showMulti);
+                if (auto* tog = typeinfo_cast<CCMenuItemToggler*>(node)) {
+                    multiTog = tog;
+                } else if (auto* lbl = typeinfo_cast<CCLabelBMFont*>(node)) {
+                    multiLbl = lbl;
+                }
+            }
+            if (!multiLbl) {
+                for (auto* child : CCArrayExt<CCNode*>(m_mainLayer->getChildren())) {
+                    auto* lbl = typeinfo_cast<CCLabelBMFont*>(child);
+                    if (!lbl || lbl == m_title || lbl == spawnLbl) continue;
+                    std::string txt = lbl->getString();
+                    if (txt.find("MULTI") != std::string::npos || txt.find("Multi") != std::string::npos) {
+                        lbl->setVisible(showMulti);
+                        multiLbl = lbl;
+                        break;
+                    }
+                }
+            }
+            if (multiTog) {
+                multiTog->setScale(0.60f);
+                float togW = multiTog->getContentSize().width * multiTog->getScale();
+                float lblW = 0.f;
+                if (multiLbl) {
+                    multiLbl->setAnchorPoint({ 0.f, 0.5f });
+                    multiLbl->setScale(0.28f);
+                    lblW = multiLbl->getContentSize().width * multiLbl->getScale();
+                }
+                float rightX = std::min(win.width - (togW + lblW + 28.f), cx + 78.f);
+                placeInParent(multiTog, multiTog->getParent(), { rightX, bottomY }, m_mainLayer);
+                if (multiLbl) {
+                    placeInParent(multiLbl, multiLbl->getParent(), { rightX + togW * 0.5f + 8.f, bottomY }, m_mainLayer);
+                }
+            }
+        }
+    }
+
+    void onEnter() override {
+        TriggerTemplatePopup::onEnter();
+        this->layoutPlayerScalePopup();
+    }
+
     bool setup() override {
-        float cx = m_popupWidth / 2.f;
+        if (!m_mainLayer) return false;
+        auto win = m_mainLayer->getContentSize();
+        float cx = win.width * 0.5f;
 
         m_scaleXInput = TargetGroupInput::createFloat("Scale X", 0.1f, 0.05f, 10.f, 2);
-        m_scaleXInput->setPosition({ cx - 100.f, m_popupHeight - 120.f });
+        m_scaleXInput->setID("scale-x-input"_spr);
         m_mainLayer->addChild(m_scaleXInput);
 
         m_scaleYInput = TargetGroupInput::createFloat("Scale Y", 0.1f, 0.05f, 10.f, 2);
-        m_scaleYInput->setPosition({ cx + 100.f, m_popupHeight - 120.f });
+        m_scaleYInput->setID("scale-y-input"_spr);
         m_mainLayer->addChild(m_scaleYInput);
 
         m_durationInput = TargetGroupInput::createFloat("Duration", 0.05f, 0.f, 999.f, 2);
-        m_durationInput->setPosition({ cx, m_popupHeight - 185.f });
+        m_durationInput->setID("duration-input"_spr);
         m_mainLayer->addChild(m_durationInput);
 
-        float toggleY = m_popupHeight - 240.f;
-        auto toggleMenu = CCMenu::create();
-        toggleMenu->setPosition({ 0.f, 0.f });
-        m_mainLayer->addChild(toggleMenu);
+        auto row = CCMenu::create();
+        row->setID("player-scale-toggles"_spr);
+        row->setPosition({ cx, 66.f });
+        m_mainLayer->addChild(row, 5);
 
-        auto makeToggle = [&](char const* text, float x, CCMenuItemToggler*& out) {
-            out = CCMenuItemToggler::createWithStandardSprites(this, nullptr, 0.7f);
-            out->setPosition({ x, toggleY });
-            toggleMenu->addChild(out);
-            auto lbl = CCLabelBMFont::create(text, "bigFont.fnt");
-            lbl->setScale(0.35f);
-            lbl->setAnchorPoint({0.f, 0.5f});
-            lbl->setPosition({x + 16.f, toggleY});
-            m_mainLayer->addChild(lbl);
+        struct ToggleSpec {
+            char const* text;
+            CCMenuItemToggler** out;
+            CCMenuItemToggler* toggle = nullptr;
+            CCLabelBMFont* label = nullptr;
+            float width = 0.f;
+        };
+        ToggleSpec specs[] = {
+            { "P1",       &m_p1Toggle },
+            { "P2",       &m_p2Toggle },
+            { "Relative", &m_relativeToggle },
         };
 
-        makeToggle("P1", cx - 120.f, m_p1Toggle);
-        makeToggle("P2", cx - 30.f, m_p2Toggle);
-        makeToggle("Relative", cx + 60.f, m_relativeToggle);
+        constexpr float gapAfterToggle = 14.f;
+        constexpr float gapBetweenItems = 28.f;
+        float totalW = 0.f;
 
+        for (auto& s : specs) {
+            auto* tog = CCMenuItemToggler::createWithStandardSprites(this, nullptr, 0.65f);
+            row->addChild(tog);
+            *s.out = tog;
+            s.toggle = tog;
+
+            auto* lbl = CCLabelBMFont::create(s.text, "bigFont.fnt");
+            lbl->setScale(0.32f);
+            lbl->setAnchorPoint({ 0.f, 0.5f });
+            row->addChild(lbl);
+            s.label = lbl;
+
+            float togW = tog->getContentSize().width * tog->getScale();
+            float lblW = lbl->getContentSize().width * lbl->getScale();
+            s.width = togW + gapAfterToggle + lblW;
+            totalW += s.width;
+        }
+        totalW += gapBetweenItems * (std::size(specs) - 1);
+
+        float curX = -totalW * 0.5f;
+        for (auto& s : specs) {
+            float togW = s.toggle->getContentSize().width * s.toggle->getScale();
+            s.toggle->setPosition({ curX + togW * 0.5f, 0.f });
+            s.label->setPosition({ curX + togW + gapAfterToggle, 0.f });
+            curX += s.width + gapBetweenItems;
+        }
+
+        this->layoutPlayerScalePopup();
         this->loadCustomValues();
         return true;
     }
