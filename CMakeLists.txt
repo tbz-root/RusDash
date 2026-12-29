@@ -47,9 +47,6 @@ endif()
 if(WIN32)
     target_link_libraries(${PROJECT_NAME} dwmapi)
 
-    # Поддержка двух вариантов раскладки WebView2:
-    # 1) third_party/webview2/include + third_party/webview2/x64
-    # 2) NuGet Microsoft.Web.WebView2 -> third_party/webview2/build/native/...
     set(WV2_INC_DIR "")
     set(WV2_LIB_DIR "")
 
@@ -83,4 +80,24 @@ if(WIN32)
     else()
         message(WARNING "RusDash: WebView2 SDK not found in third_party/webview2; building ToolsLayer without embedded WebView2")
     endif()
+endif()
+
+set(IXWEBSOCKET_INSTALL OFF CACHE BOOL "" FORCE)
+set(USE_ZLIB OFF CACHE BOOL "" FORCE)
+set(USE_TLS OFF CACHE BOOL "" FORCE)
+set(USE_OPEN_SSL OFF CACHE BOOL "" FORCE)
+set(USE_MBED_TLS OFF CACHE BOOL "" FORCE)
+
+CPMAddPackage(
+    NAME ixwebsocket
+    GITHUB_REPOSITORY machinezone/IXWebSocket
+    GIT_TAG v11.4.5
+)
+
+if(TARGET ixwebsocket)
+    target_link_libraries(${PROJECT_NAME} ixwebsocket)
+endif()
+
+if(WIN32)
+    target_link_libraries(${PROJECT_NAME} ws2_32)
 endif()

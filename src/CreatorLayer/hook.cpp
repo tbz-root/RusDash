@@ -128,7 +128,7 @@ static void checkAndOpenGlobed(bool openAfterCheck) {
             }
             return;
         }
-        
+
         if (now - g_lastCheckTime < kCheckInterval) {
             return;
         }
@@ -149,10 +149,10 @@ static void checkAndOpenGlobed(bool openAfterCheck) {
         [openAfterCheck](web::WebResponse res) {
             Loader::get()->queueInMainThread([openAfterCheck, res = std::move(res)]() mutable {
                 g_checkingGlobed = false;
-                g_lastCheckTime = std::chrono::steady_clock::now();
 
                 auto fail = [&](std::string const& reason = "") {
                     g_rusDashGlobedOnline = false;
+                    g_lastServerUrl.clear();
                     applyRusDashGlobedUrl("");
                     if (openAfterCheck) {
                         showOfflineAlert(reason);
@@ -177,6 +177,8 @@ static void checkAndOpenGlobed(bool openAfterCheck) {
                 std::string serverUrl = json["url"].asString().unwrapOr("");
                 std::string reason = json["message"].asString().unwrapOr("");
 
+                g_lastCheckTime = std::chrono::steady_clock::now();
+
                 if (!isOnline || serverUrl.empty()) {
                     log::info("Globed server offline: {}", reason);
                     fail(reason);
@@ -184,10 +186,11 @@ static void checkAndOpenGlobed(bool openAfterCheck) {
                 }
 
                 g_rusDashGlobedOnline = true;
+                g_lastServerUrl = serverUrl;
                 applyRusDashGlobedUrl(serverUrl);
 
                 if (auto* scene = CCDirector::get()->getRunningScene()) {
-                    if (auto* menuLayer = scene->getChildByType<MenuLayer*>(0)) {
+                    if (auto* menuLayer = scene->getChildByType<MenuLayer>(0)) {
                         hideGlobedButtonFromMenu(menuLayer);
                     }
                 }
@@ -209,19 +212,19 @@ $on_mod(Loaded) {
     checkAndOpenGlobed(false);
 }
 
-class $modify(MyMenuLayer, MenuLayer) {
-    bool init() {
-        if (!MenuLayer::init()) return false;
+// class $modify(MyMenuLayer, MenuLayer) {
+//     bool init() {
+//         if (!MenuLayer::init()) return false;
 
-        queueInMainThread([self = Ref(this)]() {
-            if (g_rusDashGlobedOnline) {
-                hideGlobedButtonFromMenu(self);
-            }
-        });
+//         queueInMainThread([self = Ref(this)]() {
+//             if (g_rusDashGlobedOnline) {
+//                 hideGlobedButtonFromMenu(self);
+//             }
+//         });
 
-        return true;
-    }
-};
+//         return true;
+//     }
+// };
 
 class $modify(MyCreatorLayer, CreatorLayer) {
     bool init() {
@@ -237,7 +240,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
             vsBtn->removeFromParent();
 
             auto* vsSpr = CCSprite::createWithSpriteFrameName("GJ_versusBtn_001.png");
-            vsSpr->setScale(0.8f);
+            vsSpr->setScale(0.75f);
 
             auto* newVsBtn = CCMenuItemExt::createSpriteExtra(vsSpr, [](CCMenuItem*) {
                 checkAndOpenGlobed(true);
@@ -248,7 +251,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
         }
 
         auto* toolsSprite = CCSprite::createWithSpriteFrameName("RD_toolsBtn_001.png"_spr);
-        toolsSprite->setScale(0.8f);
+        toolsSprite->setScale(0.75f);
 
         auto* toolsButton = CCMenuItemSpriteExtra::create(
             toolsSprite,
@@ -260,7 +263,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
         menu->addChild(toolsButton);
 
         auto* demonListSprite = CCSprite::createWithSpriteFrameName("RD_demonBtn_001.png"_spr);
-        demonListSprite->setScale(0.8f);
+        demonListSprite->setScale(0.75f);
 
         auto* demonListButton = CCMenuItemSpriteExtra::create(
             demonListSprite,
