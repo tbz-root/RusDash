@@ -2,6 +2,7 @@ using namespace geode::prelude;
 
 #include "../hpp/selectMenu.hpp"
 #include "../hpp/rd_net.hpp"
+#include "../ChatBubble/bubble.hpp"
 #include <matjson.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/loader/Event.hpp>
@@ -388,6 +389,20 @@ class $modify(MyMenuLayer, MenuLayer) {
 
         if (!MenuLayer::init()) return false;
 
+        int accountId = GJAccountManager::sharedState()->m_accountID;
+        log::info("[chat-ws] MenuLayer accountId={}", accountId);
+        ChatBubbleManager::get().setAccountId(accountId);
+        ChatBubbleSocket::get().start("ws://82.148.249.186:8788", accountId);
+        ChatBubbleManager::get().setInChatList(false);
+        ChatBubbleManager::get().setActiveChatId("");
+        ChatBubbleManager::get().syncWithCurrentScene();
+
+        #ifdef BDEBUG
+        Loader::get()->queueInMainThread([]() {
+            ChatBubbleManager::get().debugSpawnSamples();
+        });
+        #endif
+
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         auto themesButton = CCMenuItemSpriteExtra::create(
             CircleButtonSprite::createWithSpriteFrameName("tabsek.png"_spr, 0.85f, CircleBaseColor::Blue, CircleBaseSize::MediumAlt),
@@ -397,8 +412,10 @@ class $modify(MyMenuLayer, MenuLayer) {
 
         themesButton->setID("themes-button"_spr);
 
-        this->getChildByID("bottom-menu")->addChild(themesButton);
-        this->getChildByID("bottom-menu")->updateLayout();
+        if (auto bottomMenu = this->getChildByID("bottom-menu")) {
+            bottomMenu->addChild(themesButton);
+            bottomMenu->updateLayout();
+        }
 
         auto versionLabel = Label::create(
             modVersion,
@@ -460,6 +477,26 @@ $on_mod(Loaded) {
             log::error("Failed to apply update on startup: {}", ren.unwrapErr());
         }
     }
+
+    ChatBubbleManager::get().setSupportedScenePredicate([](CCScene* scene) {
+        if (!scene) return false;
+        auto* children = scene->getChildren();
+        if (!children) return false;
+        for (unsigned int i = 0; i < children->count(); ++i) {
+            auto* child = children->objectAtIndex(i);
+            if (dynamic_cast<LoadingLayer*>(child) || dynamic_cast<PlayLayer*>(child)) {
+                return false;
+            }
+        }
+        return true;
+    });
+
+    ChatBubbleManager::get().setOpenChatHandler([](std::string const& chatId) {
+        if (PlayLayer::get()) return;
+        auto threadId = geode::utils::numFromString<int>(chatId).unwrapOr(0);
+        if (threadId <= 0) return;
+        ChatBubbleManager::get().dismissChat(chatId);
+    });
 }
 
 #include <Geode/modify/GameManager.hpp>
@@ -478,6 +515,8 @@ class $modify(PlayLayer) {
         if (!PlayLayer::init(level, dontCreateObjects))
             return false;
 
+        ChatBubbleManager::get().clearAll();
+
         #ifdef GEODE_IS_DESKTOP
         if (auto ui = this->getChildByID("UILayer")) {
             if (auto pauseMenu = ui->getChildByID("pause-button-menu")) {
@@ -495,9 +534,31 @@ class $modify(LoadingLayer) {
     bool init(bool refresh) {
         if (!LoadingLayer::init(refresh)) return false;
 
-        this->getChildByID("gd-logo")->setScale(1.25f);
+        ChatBubbleManager::get().clearAll();
+
+        if (auto logo = this->getChildByID("gd-logo")) {
+            logo->setScale(1.25f);
+        }
 
         return true;
+    }
+};
+
+#include <Geode/modify/CCDirector.hpp>
+class $modify(RDDirector, CCDirector) {
+    bool replaceScene(CCScene* scene) {
+        ChatBubbleManager::get().onWillChangeScene(scene);
+        return CCDirector::replaceScene(scene);
+    }
+
+    void pushScene(CCScene* scene) {
+        ChatBubbleManager::get().onWillChangeScene(scene);
+        CCDirector::pushScene(scene);
+    }
+
+    void popScene() {
+        ChatBubbleManager::get().onWillChangeScene(nullptr);
+        CCDirector::popScene();
     }
 };
 
