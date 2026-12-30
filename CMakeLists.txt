@@ -13,7 +13,11 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-if(NOT DEFINED ENV{GEODE_SDK})
+if (WIN32)
+    target_link_libraries(${PROJECT_NAME} dwmapi)
+endif()
+
+if (NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
 else()
     message(STATUS "Found Geode: $ENV{GEODE_SDK}")

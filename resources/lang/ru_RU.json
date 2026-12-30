@@ -385,5 +385,6 @@
     "settings.account.register": "Регистрация",
     "settings.account.not-logged-in": "Вы не вошли в аккаунт",
     "settings.account.not-logged-in.info": "Создайте аккаунт, чтобы сохранять\nи загружать прогресс из серверов",
-    "sure.quit": "Уверены, что хотите <cr>закрыть игру</c>?"
+    "sure.quit": "Уверены, что хотите <cr>закрыть игру</c>?",
+    "ml.closeaction.alert.mtitle": "Закрыть Игру"
 }

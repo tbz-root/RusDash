@@ -13,7 +13,7 @@ bool ToolsBaseLayer::init() {
     background->setID("background");
     this->addChild(background);
 
-    auto exitButton = Button::createWithSpriteFrameName(
+    m_exitButton = Button::createWithSpriteFrameName(
         "GJ_arrow_02_001.png",
         [this](auto) {}
     );
@@ -21,12 +21,27 @@ bool ToolsBaseLayer::init() {
     auto exitMenu = CCMenu::create();
     exitMenu->setLayout(ColumnLayout::create()->setAxisAlignment(AxisAlignment::End));
     exitMenu->setPosition({25.f, CCDirector::sharedDirector()->getWinSize().height - 65.5f});
-    exitMenu->setContentSize({exitButton->getContentSize().height, 125.f});
-    exitMenu->setID("close-menu");
+    exitMenu->setContentSize({m_exitButton->getContentSize().height, 125.f});
+    exitMenu->setID("exit-menu");
     this->addChild(exitMenu);
 
-    exitMenu->addChild(exitButton);
+    exitMenu->addChild(m_exitButton);
     exitMenu->updateLayout();
+
+   auto profileButton = Button::createWithSpriteFrameName(
+        "GJ_profileButton_001.png",
+        [this](auto) {}
+    );
+
+    auto profileMenu = CCMenu::create();
+    profileMenu->setLayout(ColumnLayout::create()->setAxisAlignment(AxisAlignment::End));
+    profileMenu->setPosition({CCDirector::sharedDirector()->getWinSize().width - 25.f, CCDirector::sharedDirector()->getWinSize().height - 65.5f});
+    profileMenu->setContentSize({profileButton->getContentSize().height, 125.f});
+    profileMenu->setID("profile-menu");
+    this->addChild(profileMenu);
+
+    profileMenu->addChild(profileButton);
+    profileMenu->updateLayout();
 
     m_panel = CCLayerColor::create({20, 20, 20, 255});
     m_panel->setAnchorPoint({0.f, 0.f});
@@ -40,10 +55,9 @@ bool ToolsBaseLayer::init() {
     m_panel->setID("panel");
     this->addChild(m_panel);
 
-    auto panelOverlay = NineSlice::create("square02_001.png");
-    panelOverlay->setAnchorPoint({0.f, 0.f});
+    auto panelOverlay = NineSlice::create("square02b_001.png");
     panelOverlay->setContentSize({CCDirector::sharedDirector()->getWinSize().width / 1.5f, 40.f});
-    panelOverlay->setPosition(m_panel->getContentSize() / 2.f);
+    panelOverlay->setPosition({m_panel->getContentSize().width / 2.f, m_panel->getPositionY() + m_panel->getContentSize().height / 2.f});
     panelOverlay->setColor({40, 40, 40});
     panelOverlay->setZOrder(0);
     panelOverlay->setID("panel-overlay");

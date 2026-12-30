@@ -1138,7 +1138,7 @@ static std::optional<matjson::Value> locLoadJson(std::string const &fileName, bo
     if (useLocal)
     {
         candidates.push_back(
-            asp::fs::Path("C:/Users/Tima7/Documents/RusDash/resources/lang") / fileName);
+            asp::fs::Path("/home/tima7/RusDash/resources/lang") / fileName);
     }
     else
     {
@@ -1442,7 +1442,7 @@ static void locReload()
     g_locTexturesEnabled = locShouldReplaceTextures();
 
     asp::fs::Path localLangDir(
-        "C:/Users/Tima7/Documents/RusDash/resources/lang");
+        "/home/tima7/RusDash/resources/lang");
 
     bool useLocal =
         (localLangDir / "keys.json").exists() &&

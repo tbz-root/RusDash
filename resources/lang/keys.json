@@ -334,7 +334,12 @@
         "featured.info.alert.info": "Info",
         "lb.selected_levels.alert.mdesc": "Are you sure you want to delete the %d selected levels?",
         "pl.mel.alert.mtitle": "Edit Level",
-        "pl.mel.alert.mdesc": "Are you sure you want to open the editor? (Read-Only)"
+        "pl.mel.alert.mdesc": "Are you sure you want to open the editor? (Read-Only)",
+        "ml.closeaction.alert.mtitle": {
+            "text": "Quit Game",
+            "node": "title",
+            "parent": "main-layer"
+        }
     },
     "settings.htp.button": {
         "text": "How To Play",

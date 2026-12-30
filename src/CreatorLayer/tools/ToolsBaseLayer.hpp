@@ -8,4 +8,5 @@ public:
     static ToolsBaseLayer* create();
 
     CCLayerColor* m_panel = nullptr;
+    geode::Button* m_exitButton = nullptr;
 };

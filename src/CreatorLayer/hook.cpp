@@ -75,9 +75,7 @@ static void hideGlobedButtonFromMenu(CCLayer* menuLayer) {
         hiddenMenu->setID("rusdash-hidden-globed-menu");
         hiddenMenu->addChild(globedBtn);
         OverlayManager::get()->addChild(hiddenMenu);
-    } else if (globedBtn->getParent() == bm) {
-        globedBtn->removeFromParent();
-    }
+    } else if (globedBtn->getParent() == bm) globedBtn->removeFromParent();
 
     bm->updateLayout();
 }
