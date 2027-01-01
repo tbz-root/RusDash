@@ -34,17 +34,16 @@ static void blockExit() {
 #endif
 
 #include <Geode/utils/random.hpp>
-#include <Geode/modify/LevelAreaInnerLayer.hpp>
-class $modify(LevelAreaInnerLayer) {
-    struct Fields {
-        int clickCount = 0;
-    };
 
-    void onNextFloor(CCObject* sender) {
-        m_fields.self()->clickCount++;
+namespace {
+    void runTowerEasterEgg(LevelAreaInnerLayer* layer, int clickCount) {
+        if (!layer) return;
 
-        if (m_fields.self()->clickCount == 10) {
-            auto button = typeinfo_cast<CCMenuItemSpriteExtra*>(this->getChildByID("main-node")->getChildByID("main-menu")->getChildByID("second-floor-button"));
+        if (clickCount == 10) {
+            auto mainNode = layer->getChildByID("main-node");
+            auto mainMenu = mainNode ? mainNode->getChildByID("main-menu") : nullptr;
+            auto button = mainMenu ? typeinfo_cast<CCMenuItemSpriteExtra*>(mainMenu->getChildByID("second-floor-button")) : nullptr;
+            if (!button) return;
 
             button->setEnabled(false);
 
@@ -66,8 +65,10 @@ class $modify(LevelAreaInnerLayer) {
             button->runAction(CCSequence::create(CCSequence::create(actions), CallFuncExt::create([button, originalPos]() {
                     button->setPosition(originalPos);
                     button->setEnabled(true);
-                    
+
                     auto sprite = typeinfo_cast<CCSprite*>(button->getChildren()->objectAtIndex(0));
+                    if (!sprite) return;
+
                     sprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("towerUnlockedArrow_001.png"_spr));
 
                     auto flash = CCSprite::createWithSpriteFrame(sprite->displayFrame());
@@ -81,43 +82,72 @@ class $modify(LevelAreaInnerLayer) {
                     flash->runAction(CCSequence::create(CCFadeOut::create(1.f), CCRemoveSelf::create(), nullptr));
                 }), nullptr
             ));
-        } else if (m_fields.self()->clickCount >= 11) {
-            auto backMenu = this->getChildByID("back-menu");
-            auto button = this->getChildByID("main-node")->getChildByID("main-menu")->getChildByID("second-floor-button");
+        } else if (clickCount >= 11) {
+            auto backMenu = layer->getChildByID("back-menu");
+            auto mainNode = layer->getChildByID("main-node");
+            auto mainMenu = mainNode ? mainNode->getChildByID("main-menu") : nullptr;
+            auto button = mainMenu ? mainMenu->getChildByID("second-floor-button") : nullptr;
 
-            this->setKeyboardEnabled(false);
+            layer->setKeyboardEnabled(false);
 
-            for (CCMenuItemSpriteExtra* button : backMenu->getChildrenExt<CCMenuItemSpriteExtra*>()) {
-                button->setEnabled(false);
+            if (backMenu) {
+                for (CCMenuItemSpriteExtra* btn : backMenu->getChildrenExt<CCMenuItemSpriteExtra*>()) {
+                    btn->setEnabled(false);
+                    btn->runAction(CCEaseSineInOut::create(CCFadeOut::create(0.5f)));
+                }
+            }
+
+            if (button) {
                 button->runAction(CCEaseSineInOut::create(CCFadeOut::create(0.5f)));
             }
 
-            button->runAction(CCEaseSineInOut::create(CCFadeOut::create(0.5f)));
-
-            this->getChildByID("main-node")->runAction(CCEaseSineInOut::create(CCMoveTo::create(0.5f, ccp(
-                            this->getChildByID("main-node")->getPositionX(),
-                            this->getChildByID("main-node")->getPositionY() - CCDirector::sharedDirector()->getWinSize().height
+            if (mainNode) {
+                mainNode->runAction(CCEaseSineInOut::create(CCMoveTo::create(0.5f, ccp(
+                            mainNode->getPositionX(),
+                            mainNode->getPositionY() - CCDirector::sharedDirector()->getWinSize().height
                         )
                     )
-                )
-            );
+                ));
+            }
 
-            this->runAction(CCSequence::create(CCDelayTime::create(0.5f), CallFuncExt::create([backMenu, button]() {
-                    backMenu->setVisible(false);
+            layer->runAction(CCSequence::create(CCDelayTime::create(0.5f), CallFuncExt::create([backMenu, button]() {
+                    if (backMenu) {
+                        backMenu->setVisible(false);
 
-                    for (CCNode* node : backMenu->getChildrenExt()) {
-                        node->setVisible(false);
+                        for (CCNode* node : backMenu->getChildrenExt()) {
+                            node->setVisible(false);
+                        }
                     }
 
-                    button->setVisible(false);
+                    if (button) {
+                        button->setVisible(false);
+                    }
                 }), nullptr
             ));
 
             #ifdef GEODE_IS_WINDOWS
             blockExit();
             #endif
+        }
+    }
+}
+
+#ifndef GEODE_IS_IOS
+#include <Geode/modify/LevelAreaInnerLayer.hpp>
+class $modify(LevelAreaInnerLayer) {
+    struct Fields {
+        int clickCount = 0;
+    };
+
+    void onNextFloor(CCObject* sender) {
+        auto& count = m_fields.self()->clickCount;
+        count++;
+
+        if (count == 10 || count >= 11) {
+            runTowerEasterEgg(this, count);
         } else {
             LevelAreaInnerLayer::onNextFloor(sender);
         }
     }
 };
+#endif
