@@ -297,7 +297,7 @@ class $modify(LevelCell) {
 static void fetchDemonListFromServer(DLLayer* layer) {
     if (!layer) return;
 
-    std::string url = "https://rustps.online/dllist/api.php?action=levels&list=demon";
+    std::string url = "https://www.rusdash.com/dllist/api.php?action=levels&list=demon";
 
     auto req = web::WebRequest();
     req.userAgent("");

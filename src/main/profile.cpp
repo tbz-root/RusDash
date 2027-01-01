@@ -30,7 +30,7 @@ void fetchBadgesForUser(int accountID, std::function<void()> onComplete) {
     s_pendingCallbacks[accountID] = {onComplete};
 
     std::string reqBody = "accountID=" + std::to_string(accountID);
-    auto url = "https://www.rustps.online/database/getGJUserBadges22.php";
+    auto url = "https://www.rusdash.com/database/getGJUserBadges22.php";
 
     auto req = web::WebRequest();
     req.bodyString(reqBody);
@@ -149,7 +149,7 @@ class $modify(MyProfilePage, ProfilePage) {
         }
 
         std::string body = "accountID=" + std::to_string(accountID);
-        auto url = "https://www.rustps.online/database/getGJProfileTheme22.php";
+        auto url = "https://www.rusdash.com/database/getGJProfileTheme22.php";
 
         auto req = web::WebRequest();
         req.bodyString(body);

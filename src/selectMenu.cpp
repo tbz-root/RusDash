@@ -39,7 +39,7 @@ bool ThemePopup::init() {
 void ThemePopup::fetchAvailableThemes() {
     int accountID = GJAccountManager::get()->m_accountID;
     std::string gjp = GJAccountManager::get()->m_GJP2;
-    std::string url = Mod::get()->getSettingValue<bool>("enable-mirror") ? "https://rustps.online/database/getGJUserThemes22.php" : "https://www.rustps.online/database/getGJUserThemes22.php";
+    std::string url = "https://www.rusdash.com/database/getGJUserThemes22.php";
 
     std::string body = "accountID=" + std::to_string(accountID) + "&gjp2=" + gjp;
 
@@ -121,7 +121,7 @@ void ThemePopup::onSelectTheme(CCObject* sender) {
     int accountID = GJAccountManager::get()->m_accountID;
     std::string gjp = GJAccountManager::get()->m_GJP2;
 
-    std::string url = Mod::get()->getSettingValue<bool>("enable-mirror") ? "https://rustps.online/database/updateGJUserTheme22.php" : "https://www.rustps.online/database/updateGJUserTheme22.php";
+    std::string url = "https://www.rusdash.com/database/updateGJUserTheme22.php";
 
     std::string body = "accountID=" + std::to_string(accountID) + "&themeID=" + themeID + "&gjp2=" + gjp;
 

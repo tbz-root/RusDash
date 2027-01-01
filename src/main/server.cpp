@@ -14,8 +14,8 @@ using namespace geode::prelude;
 
 namespace {
     constexpr std::string_view kBoomlingsHost = "www.boomlings.com";
-    constexpr std::string_view kRusDashHost = "www.rustps.online";
-    constexpr std::string_view kRootDomain = "rustps.online";
+    constexpr std::string_view kRusDashHost = "www.rusdash.com";
+    constexpr std::string_view kRootDomain = "rusdash.com";
 
     std::string toLowerCopy(std::string_view s) {
         std::string out(s);
