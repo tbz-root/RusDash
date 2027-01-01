@@ -112,9 +112,9 @@ class $modify(SocialsMenuLayer, MenuLayer) {
             [](auto, bool confirmed) {
                 if (confirmed) {
                     if (Mod::get()->getSettingValue<bool>("enable-mirror")) {
-                        web::openLinkInBrowser("https://rustps.online/database/dashboard");
+                        web::openLinkInBrowser("https://rusdash.com/database/dashboard");
                     } else {
-                        web::openLinkInBrowser("https://www.rustps.online/database/dashboard");
+                        web::openLinkInBrowser("https://www.rusdash.com/database/dashboard");
                     }
                 }
             }

@@ -9,7 +9,7 @@
 	},
 	"id": "tabz.rusdash",
 	"name": "\u200BRusDash",
-	"version": "v2.0.0-beta.1",
+	"version": "v2.0.0",
 	"developers": ["Tabze", "CMDs"],
 	"description": "Geode modding GDPS project",
 	"dependencies": {
@@ -97,7 +97,7 @@
 		"gdps"
 	],
 	"links": {
-		"homepage": "https://www.rustps.online",
+		"homepage": "https://www.rusdash.com",
 		"community": "https://t.me/RusDash",
 		"source": "https://github.com/tbz-root/RusDash"
 	},

@@ -140,7 +140,7 @@ namespace {
                         account_id: '{}',
                         gjp2: '{}'
                     }});
-                    const res = await fetch('/database/dashboard/login/gdAutoLogin.php', {{
+                    const res = await fetch('/dashboard/login/gdAutoLogin.php', {{
                         method: 'POST',
                         headers: {{ 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }},
                         credentials: 'include',
@@ -219,11 +219,11 @@ namespace {
                                         ComPtr<ICoreWebView2_2> webView2;
                                         if (SUCCEEDED(g_webView.As(&webView2)) && webView2) {
                                             webView2->AddWebResourceRequestedFilter(
-                                                L"https://www.rustps.online/*",
+                                                L"https://www.rusdash.com/*",
                                                 COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL
                                             );
                                             webView2->AddWebResourceRequestedFilter(
-                                                L"https://rustps.online/*",
+                                                L"https://www.rusdash.com/*",
                                                 COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL
                                             );
                                             webView2->add_WebResourceRequested(
@@ -361,7 +361,7 @@ bool ToolsLayer::init() {
     };
 
 #if defined(GEODE_IS_WINDOWS) && defined(RD_HAS_WEBVIEW2)
-    createWindowsWebView(L"https://rustps.online/database/dashboard", webRect);
+    createWindowsWebView(L"https://www.rusdash.com/dashboard", webRect);
 #elif defined(GEODE_IS_ANDROID)
     (void)webRect;
     auto label = CCLabelBMFont::create(
@@ -380,7 +380,7 @@ bool ToolsLayer::init() {
     );
     // Кнопка открытия в браузере отдельно от выхода:
     openBtn->setCallback([](CCObject*) {
-        geode::utils::web::openLinkInBrowser("https://rustps.online/database/dashboard");
+        geode::utils::web::openLinkInBrowser("https://www.rusdash.com/dashboard");
     });
 
     auto menu = CCMenu::create();

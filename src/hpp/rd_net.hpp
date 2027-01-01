@@ -26,7 +26,7 @@ namespace rd_net {
         }
 
         std::string host = toLowerCopy(url);
-        constexpr std::string_view root = "rustps.online";
+        constexpr std::string_view root = "rusdash.com";
         if (host == root) return true;
         return host.size() > root.size() + 1 &&
                host.ends_with(root) &&
