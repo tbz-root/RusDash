@@ -373,12 +373,11 @@ bool ToolsLayer::init() {
     this->addChild(label, 2);
 
     auto openSprite = ButtonSprite::create("Open Dashboard");
-    auto openBtn = CCMenuItemSpriteExtra::create(
-        openSprite,
-        this,
-        menu_selector(ToolsLayer::onClose)
-    );
-    // Кнопка открытия в браузере отдельно от выхода:
+    auto openSprite = ButtonSprite::create("Open Dashboard");
+    auto openBtn = CCMenuItemExt::createSpriteExtra(openSprite, [](CCMenuItem*) {
+        geode::utils::web::openLinkInBrowser("https://www.rusdash.com/dashboard");
+    });
+    
     openBtn->setCallback([](CCObject*) {
         geode::utils::web::openLinkInBrowser("https://www.rusdash.com/dashboard");
     });
